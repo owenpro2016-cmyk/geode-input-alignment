@@ -1,33 +1,41 @@
 # Input Alignment
 
-Experimental Geode mod for Geometry Dash 2.2091 (Android arm64).
+Geometry Dash 2.2091 · Android arm64 · Geode SDK 6.1.0
 
-## What this first implementation does
+## Current build (0.2.0)
 
-When **Enable input buffering** is enabled, calls to `GJBaseGameLayer::handleButton` are queued and replayed in order immediately before the next `GJBaseGameLayer::update`. Both press and release edges are preserved. If the queue reaches its configured safety limit, the next edge is passed through immediately instead of being dropped.
+- Press and release edges are stored in a per-game-layer FIFO queue.
+- Pending edges are replayed in their original order immediately before the next game-layer update.
+- Queue overflow flushes older edges before the newest edge is delivered, preserving chronology.
+- Disabling buffering does not silently discard queued edges; they are drained before the next normal update.
+- A small floating in-level bubble opens runtime diagnostics.
+- Runtime counters track captured/delivered edges, flushes, overflows, peak queue depth, update count and last update delta.
+- Settings are grouped into Input Buffer, In-Game Overlay and Diagnostics sections.
+- A custom Geode logo and in-game orb sprite are included.
 
-The setting is disabled by default. Enable it from the mod's settings page.
+## Important timing limitation
 
-## Important limitations
+This is still a **frame-boundary input-buffering prototype**. The observed `GJBaseGameLayer::update(float)` call is not proof of an exact internal physics tick. The counters called “game-layer updates” must not be interpreted as physics sub-ticks.
 
-This is a frame-boundary buffering prototype, **not** a true physics-subtick scheduler. It does not currently:
-- place press/release edges at arbitrary fractions of a physics tick;
-- synthesize reaffirmation pulses;
-- randomize timing or create attempt seeds;
-- inspect collision geometry or guarantee orb/portal-specific timing;
-- implement dedicated pause, death, or mode-transition policies.
+This release does not yet implement:
+- arbitrary sub-tick press/release placement;
+- reaffirmation pulse synthesis;
+- randomized per-attempt timing or attempt seeds;
+- collision geometry, orb-consumption or portal-state prediction;
+- dedicated pause/death/reset timing policies.
 
-Those features require additional verified hooks into the game's physics/update pipeline. This prototype intentionally avoids claiming that ordinary frame updates expose exact internal physics-tick boundaries.
+Those require separate, verified hooks and in-game tests. No setting is exposed for a feature that is not implemented.
 
-## Build
+## Build and install
 
-The GitHub Actions workflow builds the Android arm64 package using the Geode SDK version declared in `mod.json`.
+Open **Actions → Build Geode mod**, then download the `Input-Alignment-Android64` artifact from a successful run. Install the resulting `.geode` file through Geode.
 
-Open **Actions → Build Geode mod** in this repository and download the `Input-Alignment-Android64` artifact from a successful run.
+## Development safeguards
 
-For a local build, install the Geode SDK and CLI for the matching game version, set `GEODE_SDK`, then run:
-
-```sh
-cmake -B build
-cmake --build build --config Release
-```
+Before accepting a change:
+1. Check the exact 2.2091 bindings for every hooked method.
+2. Include the matching `Geode/modify/ClassName.hpp` header for every `$modify`.
+3. Keep `mod.json` compatible with the SDK used by CI.
+4. Preserve press/release FIFO ordering on overflow and disable.
+5. Inspect the first fatal compiler error, then rerun CI.
+6. Do not label update counters as physics ticks without a verified physics-step hook.
