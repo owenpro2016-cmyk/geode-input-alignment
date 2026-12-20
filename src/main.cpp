@@ -5,9 +5,56 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <cmath>
 using namespace geode::prelude;
 
 namespace {
+bool overlaps(const cocos2d::CCRect& a, const cocos2d::CCRect& b) {
+    return a.origin.x < b.origin.x + b.size.width &&
+        a.origin.x + a.size.width > b.origin.x &&
+        a.origin.y < b.origin.y + b.size.height &&
+        a.origin.y + a.size.height > b.origin.y;
+}
+
+int wavePathClearance(PlayerObject* player, CCArray* blocks, bool hold, int steps, float dx) {
+    if (!player || !blocks) return steps + 1;
+    auto playerRect = player->getObjectRect();
+    playerRect.size.width += 3.f;
+    playerRect.size.height += 3.f;
+    playerRect.origin.x -= 1.5f;
+    playerRect.origin.y -= 1.5f;
+    float dy = dx * (player->m_isMini ? 2.f : 1.f);
+    const bool movingUp = hold != player->m_isUpsideDown;
+    if (!movingUp) dy = -dy;
+
+    for (int step = 1; step <= steps; ++step) {
+        auto probe = playerRect;
+        probe.origin.x += dx * static_cast<float>(step);
+        probe.origin.y += dy * static_cast<float>(step);
+        for (unsigned int i = 0; i < blocks->count(); ++i) {
+            auto* object = static_cast<GameObject*>(blocks->objectAtIndex(i));
+            if (!object || object->m_isDisabled || object->m_isDisabled2) continue;
+            if (overlaps(probe, object->getObjectRect())) return step;
+        }
+    }
+    return steps + 1;
+}
+
+bool chooseWaveHold(PlayerObject* player, CCArray* blocks, bool manualPreference,
+    bool currentHold, bool trajectoryEnabled, int lookahead, int bias, float dt) {
+    const bool preferred = bias == 1 ? !player->m_isUpsideDown :
+        bias == 2 ? player->m_isUpsideDown : manualPreference;
+    if (!trajectoryEnabled || !blocks) return preferred;
+
+    float dx = std::fabs(player->m_position.x - player->m_lastPosition.x);
+    if (dx < 0.25f) dx = std::max(1.f, player->m_playerSpeed * std::max(dt, 1.f / 240.f));
+    dx = std::clamp(dx, 1.f, 12.f);
+    const int upClearance = wavePathClearance(player, blocks, true, lookahead, dx);
+    const int downClearance = wavePathClearance(player, blocks, false, lookahead, dx);
+    if (upClearance != downClearance) return upClearance > downClearance;
+    return currentHold == preferred ? currentHold : preferred;
+}
+
 void flushPending(GJBaseGameLayer* layer, ia::InputEngine& engine, uint64_t updateIndex) {
     if (engine.empty()) return;
     auto& stats = ia::runtimeStats();
@@ -64,10 +111,20 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
     struct Fields {
         ia::InputEngine engine;
         uint64_t updateIndex = 0;
+        bool aiActive = false;
+        bool aiHeld = false;
+        bool manualPreference = false;
+        int aiButton = 1;
     };
 
     void handleButton(bool down, int button, bool isPlayer1) {
         auto* mod = Mod::get();
+        if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
+            m_player1 && m_player1->m_isDart) {
+            m_fields->manualPreference = down;
+            m_fields->aiButton = button;
+            return;
+        }
         auto& stats = ia::runtimeStats();
 
         if (m_fields->engine.isDispatching()) {
@@ -128,10 +185,41 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         ++stats.updateCount;
         stats.lastDelta = dt;
         GJBaseGameLayer::update(dt);
+
+        auto* mod = Mod::get();
+        auto* player = m_player1;
+        const bool controlWave = mod->getSettingValue<bool>("wave-ai-enabled") &&
+            player && player->m_isDart;
+        if (controlWave) {
+            if (!m_fields->aiActive) {
+                GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
+                m_fields->aiHeld = false;
+                m_fields->aiActive = true;
+            }
+            const int lookahead = static_cast<int>(std::clamp<int64_t>(
+                mod->getSettingValue<int64_t>("wave-ai-lookahead"), 8, 32));
+            const int bias = static_cast<int>(std::clamp<int64_t>(
+                mod->getSettingValue<int64_t>("wave-ai-bias"), 0, 2));
+            const bool desired = chooseWaveHold(player, m_collisionBlocks,
+                m_fields->manualPreference, m_fields->aiHeld,
+                mod->getSettingValue<bool>("wave-ai-trajectory"), lookahead, bias, dt);
+            if (desired != m_fields->aiHeld) {
+                GJBaseGameLayer::handleButton(desired, m_fields->aiButton, true);
+                m_fields->aiHeld = desired;
+            }
+        }
+        else if (m_fields->aiActive) {
+            GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
+            m_fields->aiActive = false;
+            m_fields->aiHeld = false;
+        }
     }
 };
 
 class $modify(InputAlignmentPlayLayer, PlayLayer) {
+    struct Fields {
+        CCMenu* floatingMenu = nullptr;
+    };
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         if (Mod::get()->getSettingValue<bool>("show-floating-button")) addFloatingButton();
@@ -155,6 +243,7 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
         button->setPosition(ccp(winSize.width - 31.f, winSize.height * 0.56f));
         menu->addChild(button);
         this->addChild(menu, 9999);
+        m_fields->floatingMenu = menu;
     }
 
     void onInputAlignmentButton(CCObject*) {
@@ -194,12 +283,49 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
                 });
         }
         else if (page == 3) {
+            const bool value = mod->getSettingValue<bool>("wave-ai-enabled");
+            createQuickPopup("Wave AI", fmt::format(
+                "Predictive Wave steering: <cy>{}</c>\\nUses your hold/release rhythm as a preference and selects the safer direction ahead.",
+                value ? "ON" : "OFF"), "Toggle", "Next",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("wave-ai-enabled", !value);
+                    showQuickSettings(4);
+                });
+        }
+        else if (page == 4) {
+            const bool value = mod->getSettingValue<bool>("wave-ai-trajectory");
+            createQuickPopup("Invisible Show Trajectory", fmt::format(
+                "Collision prediction: <cy>{}</c>\\nTests both diagonal paths against upcoming collision blocks. No visible line is drawn.",
+                value ? "ON" : "OFF"), "Toggle", "Next",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("wave-ai-trajectory", !value);
+                    showQuickSettings(5);
+                });
+        }
+        else if (page == 5) {
+            const int64_t value = mod->getSettingValue<int64_t>("wave-ai-bias");
+            const char* label = value == 1 ? "Prefer UP" : value == 2 ? "Prefer DOWN" : "AUTO / follow my hold";
+            createQuickPopup("Wave Direction", fmt::format(
+                "Current preference: <cy>{}</c>\\nToggle cycles Auto -> Up -> Down.",
+                label), "Toggle", "Next",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<int64_t>("wave-ai-bias", (value + 1) % 3);
+                    showQuickSettings(6);
+                });
+        }
+        else if (page == 6) {
             const bool value = mod->getSettingValue<bool>("show-floating-button");
             createQuickPopup("Floating Button", fmt::format(
-                "Floating icon setting: <cy>{}</c>\nChanging this setting applies the visibility preference next time a level is opened.",
-                value ? "ON" : "OFF"), "Toggle", "Close",
-                [value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("show-floating-button", !value);
+                "Floating icon: <cy>{}</c>", value ? "ON" : "OFF"), "Toggle", "Close",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (!toggle) return;
+                    const bool next = !value;
+                    Mod::get()->setSettingValue<bool>("show-floating-button", next);
+                    if (m_fields->floatingMenu) {
+                        m_fields->floatingMenu->removeFromParent();
+                        m_fields->floatingMenu = nullptr;
+                    }
+                    if (next) addFloatingButton();
                 });
         }
     }

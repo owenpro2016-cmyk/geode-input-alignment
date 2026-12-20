@@ -5,9 +5,9 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "developer": "owenpro2016-cmyk",
-  "description": "In-level quick controls for input buffering, spam cadence and short-tap recovery.",
+  "description": "Input timing tools, short-click recovery, predictive Wave steering and in-level quick controls.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
   },
@@ -121,6 +121,44 @@
       "default": 0.08,
       "min": 0.08,
       "max": 100,
+      "control": {
+        "slider": true
+      }
+    },
+    "wave-ai-title": {
+      "type": "title",
+      "name": "WAVE AI"
+    },
+    "wave-ai-enabled": {
+      "type": "bool",
+      "name": "Enable Wave AI",
+      "description": "Automatically selects hold/release direction for Wave using your manual rhythm as a preference and predicted collision clearance. Experimental.",
+      "default": false
+    },
+    "wave-ai-trajectory": {
+      "type": "bool",
+      "name": "Invisible Show Trajectory",
+      "description": "Predict both diagonal Wave paths against the current collision-block list before choosing a direction. No visible line is drawn.",
+      "default": true
+    },
+    "wave-ai-bias": {
+      "type": "int",
+      "name": "Preferred Wave direction",
+      "description": "0 = follow your hold/release preference; 1 = prefer UP; 2 = prefer DOWN. Obstacle avoidance takes priority.",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "control": {
+        "slider": true
+      }
+    },
+    "wave-ai-lookahead": {
+      "type": "int",
+      "name": "Trajectory lookahead steps",
+      "description": "Number of future samples checked for each candidate direction.",
+      "default": 16,
+      "min": 8,
+      "max": 32,
       "control": {
         "slider": true
       }
