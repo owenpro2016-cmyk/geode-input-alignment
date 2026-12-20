@@ -16,7 +16,7 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: Android64
-          sdk: given
+          sdk: nightly
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
         with:
