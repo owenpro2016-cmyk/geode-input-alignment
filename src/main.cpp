@@ -108,11 +108,11 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
         menu->setID("input-alignment-floating-menu"_spr);
         menu->setPosition(ccp(0, 0));
 
-        auto* sprite = CCSprite::createWithSpriteFrameName("input_alignment_orb.png");
-        if (!sprite) {
-            sprite = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
-        }
+        // Use a built-in Geometry Dash sprite so the mod package has
+        // no external texture dependency for the floating diagnostics button.
+        auto* sprite = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
         if (!sprite) return;
+        sprite->setColor(ccc3(80, 220, 255));
 
         // Scale the visual node rather than the menu item so the click
         // animation does not reset its size.

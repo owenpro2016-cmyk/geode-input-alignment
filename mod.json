@@ -5,16 +5,11 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "developer": "owenpro2016-cmyk",
-  "description": "Input buffering prototype with a floating in-game diagnostics bubble.",
+  "description": "Input buffering prototype with an in-game diagnostics bubble and built-in GD icon.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
-  },
-  "resources": {
-    "sprites": [
-      "resources/*.png"
-    ]
   },
   "tags": [
     "gameplay",
