@@ -39,3 +39,7 @@ Before accepting a change:
 4. Preserve press/release FIFO ordering on overflow and disable.
 5. Inspect the first fatal compiler error, then rerun CI.
 6. Do not label update counters as physics ticks without a verified physics-step hook.
+
+## Asset validation
+
+The repository PNG assets are generated as valid RGBA PNG files and must pass Geode's sprite decoder during packaging.
