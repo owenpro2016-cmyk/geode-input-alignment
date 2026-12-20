@@ -25,6 +25,8 @@ void flushPending(GJBaseGameLayer* layer, ia::InputEngine& engine, uint64_t upda
     engine.setDispatching(false);
 
     ++stats.flushes;
+    stats.queuedDelivered += events.size();
+    stats.currentQueueDepth = 0;
     stats.lastFlushEdges = events.size();
     stats.lastFlushAgeUpdates = events.empty() ? 0 : flushAgeTotal / events.size();
     stats.totalQueueAgeUpdates += flushAgeTotal;
@@ -72,6 +74,7 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         }
         m_fields->engine.enqueue({down, button, isPlayer1}, m_fields->updateIndex);
         stats.peakQueue = std::max(stats.peakQueue, m_fields->engine.size());
+        stats.currentQueueDepth = m_fields->engine.size();
     }
 
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
@@ -140,8 +143,8 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
             mod->getSettingValue<bool>("wait-for-last-tick") ? "ON" : "OFF");
 
         if (mod->getSettingValue<bool>("show-runtime-stats")) {
-            const double averageAge = stats.delivered
-                ? static_cast<double>(stats.totalQueueAgeUpdates) / stats.delivered : 0.0;
+            const double averageAge = stats.queuedDelivered
+                ? static_cast<double>(stats.totalQueueAgeUpdates) / stats.queuedDelivered : 0.0;
             body += fmt::format(
                 "\n\n<cy>PHYSICS CALLBACKS</c>\nTotal: {}\nHalf-tick: {}\nFull-tick: {}\nLast-tick: {}"
                 "\nLast physics dt: {:.6f} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
@@ -152,7 +155,7 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
                 stats.physicsCalls, stats.halfTickCalls, stats.fullTickCalls, stats.lastTickCalls,
                 stats.lastPhysicsDelta, stats.lastWasHalfTick ? "yes" : "no",
                 stats.lastWasLastTick ? "yes" : "no", stats.captured, stats.delivered,
-                stats.flushes, stats.overflows, stats.peakQueue, stats.lastFlushEdges,
+                stats.flushes, stats.overflows, stats.currentQueueDepth, stats.peakQueue, stats.lastFlushEdges,
                 stats.lastFlushAgeUpdates, averageAge, stats.maxQueueAgeUpdates,
                 stats.updateCount, stats.lastDelta);
         }

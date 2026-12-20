@@ -14,9 +14,9 @@ struct InputEdge {
 struct RuntimeStats {
     uint64_t captured = 0, delivered = 0, flushes = 0, overflows = 0, updateCount = 0;
     uint64_t physicsCalls = 0, halfTickCalls = 0, fullTickCalls = 0, lastTickCalls = 0;
-    uint64_t totalQueueAgeUpdates = 0, maxQueueAgeUpdates = 0;
+    uint64_t totalQueueAgeUpdates = 0, maxQueueAgeUpdates = 0, queuedDelivered = 0;
     uint64_t lastFlushAgeUpdates = 0, lastFlushEdges = 0;
-    size_t peakQueue = 0;
+    size_t peakQueue = 0, currentQueueDepth = 0;
     float lastDelta = 0.f, lastPhysicsDelta = 0.f;
     bool lastWasHalfTick = false, lastWasLastTick = false;
 };
