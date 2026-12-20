@@ -44,7 +44,13 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         auto* mod = Mod::get();
         auto& stats = ia::runtimeStats();
 
-        if (!mod->getSettingValue<bool>("enabled") || m_fields->engine.isDispatching()) {
+        if (m_fields->engine.isDispatching()) {
+            // The flush routine accounts for replayed edges after this call.
+            GJBaseGameLayer::handleButton(down, button, isPlayer1);
+            return;
+        }
+
+        if (!mod->getSettingValue<bool>("enabled")) {
             GJBaseGameLayer::handleButton(down, button, isPlayer1);
             ++stats.delivered;
             return;
