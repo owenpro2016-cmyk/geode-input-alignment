@@ -1,23 +1,27 @@
 {
- "geode":"6.1.0","gd":{"android":"2.2091"},
- "id":"owenpro2016.input-alignment","name":"Input Alignment","version":"0.4.0",
- "developer":"owenpro2016-cmyk",
- "description":"Physics-callback input scheduling with measurable queue latency and timing policies.",
- "links":{"source":"https://github.com/owenpro2016-cmyk/geode-input-alignment"},
- "tags":["gameplay","utility","interface","offline"],
- "settings":{
-  "core-title":{"type":"title","name":"INPUT BUFFER"},
-  "enabled":{"type":"bool","name":"Enable input buffering","description":"Capture press/release edges and replay them at a selected physics-command callback.","default":true},
-  "max-queued-edges":{"type":"int","name":"Maximum queued edges","description":"Maximum pending press/release events. Minimum is 8.","default":8,"min":8,"max":256,"control":{"slider":true}},
-  "flush-on-overflow":{"type":"bool","name":"Flush queue on overflow","description":"ON: replay queued events before accepting more. OFF: bypass the queue for the newest event.","default":true},
-  "physics-title":{"type":"title","name":"PHYSICS CALLBACK SCHEDULING"},
-  "wait-for-full-tick":{"type":"bool","name":"Wait for full-tick callback","description":"Do not replay on callbacks marked as half-tick. Can increase input latency.","default":false},
-  "wait-for-last-tick":{"type":"bool","name":"Wait for last physics callback","description":"Replay only when processCommands marks the callback as the last tick. Can add more latency; compare separately.","default":false},
-  "overlay-title":{"type":"title","name":"IN-GAME OVERLAY"},
-  "show-floating-button":{"type":"bool","name":"Show floating diagnostics button","description":"Show the Input Alignment diagnostics bubble while playing.","default":true},
-  "show-runtime-stats":{"type":"bool","name":"Show runtime statistics","description":"Show physics callback counts, queue depth and measured queue age.","default":true},
-  "diagnostics-title":{"type":"title","name":"DIAGNOSTICS"},
-  "log-buffer-events":{"type":"bool","name":"Log queue flushes","description":"Write a summary to the Geode log whenever queued edges are replayed.","default":false},
-  "about-info":{"type":"info","description":"Scheduling uses GJBaseGameLayer::processCommands(float,bool,bool). The mod does not alter gravity, jump force, velocity, collision geometry or arbitrary sub-tick timestamps."}
- }
+  "geode": "6.1.0",
+  "gd": { "android": "2.2091" },
+  "id": "owenpro2016.input-alignment",
+  "name": "Input Alignment",
+  "version": "0.5.0",
+  "developer": "owenpro2016-cmyk",
+  "description": "Physics-callback input scheduling with optional short-tap preservation.",
+  "links": { "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment" },
+  "tags": ["gameplay", "utility", "interface", "offline"],
+  "settings": {
+    "core-title": { "type": "title", "name": "INPUT BUFFER" },
+    "enabled": { "type": "bool", "name": "Enable input buffering", "description": "Capture press/release edges and replay them at a selected physics-command callback.", "default": true },
+    "max-queued-edges": { "type": "int", "name": "Maximum queued edges", "description": "Maximum pending press/release events. Minimum is 8.", "default": 8, "min": 8, "max": 256, "control": { "slider": true } },
+    "flush-on-overflow": { "type": "bool", "name": "Flush queue on overflow", "description": "ON: replay queued events before accepting more. OFF: bypass the queue for the newest event.", "default": true },
+    "preserve-short-taps": { "type": "bool", "name": "Preserve short taps", "description": "If a press and its release are captured between the same physics callbacks, defer the release until the next eligible callback so the press is not collapsed into a zero-tick tap. This can add up to one physics callback of release delay.", "default": true },
+    "physics-title": { "type": "title", "name": "PHYSICS CALLBACK SCHEDULING" },
+    "wait-for-full-tick": { "type": "bool", "name": "Wait for full-tick callback", "description": "Do not replay on callbacks marked as half-tick. Can increase input latency.", "default": false },
+    "wait-for-last-tick": { "type": "bool", "name": "Wait for last physics callback", "description": "Replay only when processCommands marks the callback as the last tick. Can add more latency; compare separately.", "default": false },
+    "overlay-title": { "type": "title", "name": "IN-GAME OVERLAY" },
+    "show-floating-button": { "type": "bool", "name": "Show floating diagnostics button", "description": "Show the Input Alignment diagnostics bubble while playing.", "default": true },
+    "show-runtime-stats": { "type": "bool", "name": "Show runtime statistics", "description": "Show physics callback counts, queue depth and measured queue age.", "default": true },
+    "diagnostics-title": { "type": "title", "name": "DIAGNOSTICS" },
+    "log-buffer-events": { "type": "bool", "name": "Log queue flushes", "description": "Write a summary to the Geode log whenever queued edges are replayed.", "default": false },
+    "about-info": { "type": "info", "description": "Scheduling uses GJBaseGameLayer::processCommands(float,bool,bool). Short-tap preservation may delay a release by one eligible callback. The mod does not alter gravity, jump force, velocity, collision geometry or arbitrary sub-tick timestamps." }
+  }
 }

@@ -29,9 +29,11 @@ public:
     bool isFull(size_t limit) const;
     size_t size() const;
     void enqueue(InputEdge edge, uint64_t updateIndex);
+    void defer(InputEdge edge);
     std::vector<InputEdge> drain();
 private:
     std::deque<InputEdge> m_pending;
+    std::deque<InputEdge> m_deferred;
     bool m_dispatching = false;
     uint64_t m_nextSequence = 1;
 };

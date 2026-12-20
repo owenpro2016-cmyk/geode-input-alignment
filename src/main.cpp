@@ -4,6 +4,7 @@
 #include "input_engine.hpp"
 #include <algorithm>
 #include <string>
+#include <vector>
 using namespace geode::prelude;
 
 namespace {
@@ -13,28 +14,48 @@ void flushPending(GJBaseGameLayer* layer, ia::InputEngine& engine, uint64_t upda
     auto events = engine.drain();
     uint64_t flushAgeTotal = 0;
     uint64_t flushAgeMax = 0;
+    uint64_t deliveredThisFlush = 0;
+    std::vector<std::pair<int, bool>> pressedThisFlush;
 
     engine.setDispatching(true);
     for (const auto& edge : events) {
         const auto age = updateIndex >= edge.capturedAtUpdate ? updateIndex - edge.capturedAtUpdate : 0;
         flushAgeTotal += age;
         flushAgeMax = std::max(flushAgeMax, age);
+
+        if (edge.down) {
+            pressedThisFlush.emplace_back(edge.button, edge.player1);
+        }
+        else if (Mod::get()->getSettingValue<bool>("preserve-short-taps")) {
+            auto pressed = std::find(pressedThisFlush.begin(), pressedThisFlush.end(),
+                std::make_pair(edge.button, edge.player1));
+            if (pressed != pressedThisFlush.end()) {
+                // If press and release landed between the same two physics callbacks,
+                // deliver the press now and keep its release for the next callback.
+                // This prevents a short tap from collapsing into a zero-tick hold.
+                engine.defer(edge);
+                pressedThisFlush.erase(pressed);
+                continue;
+            }
+        }
+
         layer->handleButton(edge.down, edge.button, edge.player1);
         ++stats.delivered;
+        ++deliveredThisFlush;
     }
     engine.setDispatching(false);
 
     ++stats.flushes;
-    stats.queuedDelivered += events.size();
-    stats.currentQueueDepth = 0;
-    stats.lastFlushEdges = events.size();
+    stats.queuedDelivered += deliveredThisFlush;
+    stats.currentQueueDepth = engine.size();
+    stats.lastFlushEdges = deliveredThisFlush;
     stats.lastFlushAgeUpdates = events.empty() ? 0 : flushAgeTotal / events.size();
     stats.totalQueueAgeUpdates += flushAgeTotal;
     stats.maxQueueAgeUpdates = std::max(stats.maxQueueAgeUpdates, flushAgeMax);
 
     if (Mod::get()->getSettingValue<bool>("log-buffer-events")) {
-        log::info("[Input Alignment] physics flush: {} edges, avg age={} updates, max age={} updates",
-            events.size(), stats.lastFlushAgeUpdates, flushAgeMax);
+        log::info("[Input Alignment] physics flush: {} delivered, {} deferred, avg age={} updates, max age={} updates",
+            deliveredThisFlush, engine.size(), stats.lastFlushAgeUpdates, flushAgeMax);
     }
 }
 }
@@ -136,9 +157,10 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
         auto* mod = Mod::get();
         const auto& stats = ia::runtimeStats();
         std::string body = fmt::format(
-            "Buffering: <co>{}</c>\nQueue limit: {}\nWait for full tick: {}\nWait for last callback: {}",
+            "Buffering: <co>{}</c>\nQueue limit: {}\nPreserve short taps: {}\nWait for full tick: {}\nWait for last callback: {}",
             mod->getSettingValue<bool>("enabled") ? "ENABLED" : "DISABLED",
             mod->getSettingValue<int64_t>("max-queued-edges"),
+            mod->getSettingValue<bool>("preserve-short-taps") ? "ON" : "OFF",
             mod->getSettingValue<bool>("wait-for-full-tick") ? "ON" : "OFF",
             mod->getSettingValue<bool>("wait-for-last-tick") ? "ON" : "OFF");
 
@@ -149,17 +171,17 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
                 "\n\n<cy>PHYSICS CALLBACKS</c>\nTotal: {}\nHalf-tick: {}\nFull-tick: {}\nLast-tick: {}"
                 "\nLast physics dt: {} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
                 "\n\n<cy>INPUT QUEUE</c>\nCaptured: {}\nDelivered: {}\nFlushes: {}\nOverflows: {}"
-                "\nPeak queue depth: {}\nLast flush edges: {}\nLast flush average age: {} updates"
+                "\nPeak queue depth: {}\nCurrent queue depth: {}\nLast flush edges: {}\nLast flush average age: {} updates"
                 "\nLifetime average age: {} updates\nMaximum observed age: {} updates"
                 "\n\n<cy>RENDER/UPDATE (not physics ticks)</c>\nUpdate calls: {}\nLast update dt: {} s",
                 stats.physicsCalls, stats.halfTickCalls, stats.fullTickCalls, stats.lastTickCalls,
                 static_cast<double>(stats.lastPhysicsDelta), stats.lastWasHalfTick ? "yes" : "no",
                 stats.lastWasLastTick ? "yes" : "no", stats.captured, stats.delivered,
-                stats.flushes, stats.overflows, stats.currentQueueDepth, stats.peakQueue, stats.lastFlushEdges,
+                stats.flushes, stats.overflows, stats.peakQueue, stats.currentQueueDepth, stats.lastFlushEdges,
                 stats.lastFlushAgeUpdates, averageAge, stats.maxQueueAgeUpdates,
                 stats.updateCount, static_cast<double>(stats.lastDelta));
         }
-        body += "\n\n<cr>Scheduling only: gravity, jump force, velocity and hitboxes are unchanged.</c>";
+        body += "\n\n<cr>Scheduling only: gravity, jump force, velocity and hitboxes are unchanged. Short-tap preservation may add up to one physics callback to a release.</c>";
         FLAlertLayer::create("Input Alignment Diagnostics", body.c_str(), "Close")->show();
     }
 };
