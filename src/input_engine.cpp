@@ -1,5 +1,6 @@
 #include "input_engine.hpp"
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace ia {
@@ -54,8 +55,10 @@ namespace ia {
             stats.activeCps = effectiveCps;
             const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
                 std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
-            auto due = now + std::chrono::duration<double, std::milli>(
-                std::clamp(static_cast<double>(delayMs), 0.08, 100.0));
+            const auto delay = std::chrono::duration_cast<Clock::duration>(
+                std::chrono::duration<double, std::milli>(
+                    std::clamp(static_cast<double>(delayMs), 0.08, 100.0)));
+            auto due = now + delay;
             if (m_lastDue.time_since_epoch().count() != 0) {
                 due = std::max(due, m_lastDue + edgeSpacing);
             }
