@@ -1,73 +1,22 @@
 {
-  "geode": "6.1.0",
-  "gd": {
-    "android": "2.2091"
-  },
-  "id": "owenpro2016.input-alignment",
-  "name": "Input Alignment",
-  "version": "0.2.1",
-  "developer": "owenpro2016-cmyk",
-  "description": "Input buffering prototype with an in-game diagnostics bubble and built-in GD icon.",
-  "links": {
-    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
-  },
-  "tags": [
-    "gameplay",
-    "utility",
-    "interface",
-    "offline"
-  ],
-  "settings": {
-    "core-title": {
-      "type": "title",
-      "name": "INPUT BUFFER"
-    },
-    "enabled": {
-      "type": "bool",
-      "name": "Enable input buffering",
-      "description": "Queue press/release edges and replay them before the next game-layer update.",
-      "default": false
-    },
-    "max-queued-edges": {
-      "type": "int",
-      "name": "Maximum queued edges",
-      "description": "Maximum number of pending press/release edges. When full, older edges are flushed first to preserve order.",
-      "default": 64,
-      "min": 8,
-      "max": 256,
-      "control": {
-        "slider": true
-      }
-    },
-    "overlay-title": {
-      "type": "title",
-      "name": "IN-GAME OVERLAY"
-    },
-    "show-floating-button": {
-      "type": "bool",
-      "name": "Show floating diagnostics button",
-      "description": "Show the small Input Alignment bubble while playing a level.",
-      "default": true
-    },
-    "show-runtime-stats": {
-      "type": "bool",
-      "name": "Show runtime statistics",
-      "description": "Include queue counters and update timing in the floating button panel.",
-      "default": true
-    },
-    "diagnostics-title": {
-      "type": "title",
-      "name": "DIAGNOSTICS"
-    },
-    "log-buffer-events": {
-      "type": "bool",
-      "name": "Log queue flushes",
-      "description": "Write a short summary to the Geode log whenever queued edges are delivered.",
-      "default": false
-    },
-    "about-info": {
-      "type": "info",
-      "description": "This release tracks game-layer update calls for diagnostics. It does not claim access to exact internal physics sub-ticks or collision timing."
-    }
-  }
+ "geode":"6.1.0","gd":{"android":"2.2091"},
+ "id":"owenpro2016.input-alignment","name":"Input Alignment","version":"0.3.0",
+ "developer":"owenpro2016-cmyk",
+ "description":"Physics-command-boundary input buffering with expanded diagnostics and queue policies.",
+ "links":{"source":"https://github.com/owenpro2016-cmyk/geode-input-alignment"},
+ "tags":["gameplay","utility","interface","offline"],
+ "settings":{
+  "core-title":{"type":"title","name":"INPUT BUFFER"},
+  "enabled":{"type":"bool","name":"Enable input buffering","description":"Capture press/release edges and replay them at the physics command callback.","default":true},
+  "max-queued-edges":{"type":"int","name":"Maximum queued edges","description":"Maximum pending press/release events. Minimum is 8.","default":8,"min":8,"max":256,"control":{"slider":true}},
+  "physics-title":{"type":"title","name":"PHYSICS ALIGNMENT"},
+  "wait-for-full-tick":{"type":"bool","name":"Wait for full tick","description":"Defer replay on half-tick callbacks until a full-tick callback. May add latency; leave off for normal testing.","default":false},
+  "flush-on-overflow":{"type":"bool","name":"Flush queue on overflow","description":"ON: replay queued events before accepting more. OFF: immediately deliver the newest event to avoid queue buildup.","default":true},
+  "overlay-title":{"type":"title","name":"IN-GAME OVERLAY"},
+  "show-floating-button":{"type":"bool","name":"Show floating diagnostics button","description":"Show the Input Alignment diagnostics bubble while playing.","default":true},
+  "show-runtime-stats":{"type":"bool","name":"Show runtime statistics","description":"Show captured/delivered edges, physics callback counts and timing diagnostics.","default":true},
+  "diagnostics-title":{"type":"title","name":"DIAGNOSTICS"},
+  "log-buffer-events":{"type":"bool","name":"Log queue flushes","description":"Write a summary to the Geode log whenever queued edges are replayed.","default":false},
+  "about-info":{"type":"info","description":"Replay uses GJBaseGameLayer::processCommands(float,bool,bool), the physics-command callback exposed by the 2.2091 bindings. Arbitrary sub-tick timestamps are not implemented."}
+ }
 }
