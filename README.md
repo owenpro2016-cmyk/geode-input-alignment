@@ -2,45 +2,46 @@
 
 Geometry Dash 2.2091 · Android arm64 · Geode SDK 6.1.0
 
-## Version 0.3.0
+## Version 0.4.0 — physics callback scheduling
 
-This release moves queued input replay from the render/update callback to the verified GJBaseGameLayer::processCommands(float, bool, bool) callback in the 2.2091 bindings.
+### What the mod actually changes
 
-### Implemented behavior
+Input Alignment captures press and release edges and replays them at a selected GJBaseGameLayer::processCommands(float, bool, bool) callback. It does **not** change player physics values such as gravity, jump force, horizontal speed, velocity, collision boxes or hitboxes. It also does not schedule arbitrary sub-tick timestamps.
 
-- Capture press and release edges in a per-game-layer FIFO queue.
-- Replay queued edges immediately before the physics command callback.
-- Preserve event order.
-- Configurable queue capacity (8–256).
-- Configurable overflow policy: flush queued events before accepting more, or bypass the queue for the newest event.
-- Optional full-tick-only replay mode.
-- Floating diagnostics panel with physics callback counts, half/full callback counts, delta time and queue counters.
-- Optional Geode log messages for queue flushes.
+### Settings
 
-### Physics timing limits
+- **Enable input buffering** — enables capture and replay.
+- **Maximum queued edges (8–256)** — limits pending press/release edges.
+- **Flush queue on overflow** — replay the existing queue before accepting more, or immediately pass through the newest edge.
+- **Wait for full-tick callback** — skips callbacks marked as half-tick.
+- **Wait for last physics callback** — waits until the callback's isLastTick flag is true.
+- **Show floating diagnostics button** — opens runtime measurements.
+- **Show runtime statistics** — includes callback counts and measured queue age.
+- **Log queue flushes** — logs each replay batch and its age.
 
-processCommands(float dt, bool isHalfTick, bool isLastTick) is the physics-command callback used by this build. This is a more meaningful synchronization point than update(float).
+The two tick-wait options can be combined. Doing so may defer inputs longer. The default is to leave both OFF so the queue is replayed at the first available physics-command callback.
 
-This mod does not place events at arbitrary sub-tick timestamps. It also does not modify gravity, jump force, player velocity, collision boxes, game speed or hitboxes. Those would be separate gameplay modifications and are not presented as input alignment.
+### Why a player may not notice a difference
 
-The Wait for full tick setting defers replay on callbacks marked as half-tick. It may add latency and is intended for controlled comparison, not as a default performance improvement.
+If the touch event already arrives just before a physics-command callback, replaying it at that callback can feel identical to normal input. The feature is a scheduling experiment, not a guaranteed latency reduction. The diagnostics show whether events are actually queued and how many update cycles they wait.
 
-## Build and install
+### Controlled test
 
-Open Actions → Build Geode mod, then download the Input-Alignment-Android64 artifact from a successful run. Install the resulting .geode file through Geode.
+1. Start with buffering ON, queue size 8, both tick-wait options OFF.
+2. Open the floating diagnostics button during a level. Confirm callback counters increase.
+3. Compare the same short section with buffering OFF and ON, changing only that one setting.
+4. Check for delayed, duplicated or missing presses. Disable buffering if those occur.
+5. Test each tick-wait option separately. They can increase latency, so do not assume they are faster.
+6. Use the log option only when diagnosing queue behavior.
 
-## Test protocol
+### Build and install
 
-1. Start with buffering enabled, queue size 8, Wait for full tick OFF.
-2. Open the floating diagnostics bubble and confirm physics callback counters increase during gameplay.
-3. Compare the same short section with buffering ON and OFF.
-4. Watch for dropped, duplicated or delayed inputs. If any occur, disable buffering and report the diagnostics values.
-5. Test Wait for full tick separately; do not combine multiple setting changes during one comparison.
+Open Actions → Build Geode mod, then download the Input-Alignment-Android64 artifact from a successful run. Install the .geode file through Geode.
 
-## Development safeguards
+### Development safeguards
 
 - Verify hook signatures against the exact 2.2091 bindings.
-- Keep press/release FIFO ordering.
-- Do not call render/update counters physics ticks.
+- Preserve press/release FIFO ordering.
+- Do not mistake render/update calls for physics ticks.
 - Do not claim sub-tick precision without a verified sub-tick scheduler.
 - Check the first fatal compiler error before changing unrelated code.
