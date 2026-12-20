@@ -29,7 +29,7 @@ namespace ia {
         return m_pending.size() + m_deferred.size();
     }
 
-    void InputEngine::enqueue(InputEdge edge, uint64_t updateIndex, bool spamEnabled, int targetCps, bool adaptive, float delayMs) {
+    void InputEngine::enqueue(InputEdge edge, uint64_t updateIndex, bool spamEnabled, int targetCps, float delayMs) {
         using Clock = std::chrono::steady_clock;
         const auto now = Clock::now();
         edge.sequence = m_nextSequence++;
@@ -38,20 +38,7 @@ namespace ia {
         if (spamEnabled) {
             auto& stats = runtimeStats();
             targetCps = std::clamp(targetCps, 10, 18);
-            if (edge.down) {
-                if (m_lastDown.time_since_epoch().count() != 0) {
-                    const double seconds = std::chrono::duration<double>(now - m_lastDown).count();
-                    if (seconds > 0.015 && seconds < 1.0) {
-                        const double sample = 1.0 / seconds;
-                        m_smoothedCps = m_smoothedCps == 0.0 ? sample : (m_smoothedCps * 0.70 + sample * 0.30);
-                    }
-                }
-                m_lastDown = now;
-            }
-            const int effectiveCps = adaptive && m_smoothedCps > 0.0
-                ? std::clamp(static_cast<int>(std::lround(m_smoothedCps)), 10, 18)
-                : targetCps;
-            stats.estimatedCps = m_smoothedCps;
+            const int effectiveCps = targetCps;
             stats.activeCps = effectiveCps;
             const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
                 std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
@@ -68,7 +55,6 @@ namespace ia {
         else {
             edge.dueAt = now;
             m_lastDue = Clock::time_point{};
-            m_lastDown = Clock::time_point{};
             m_smoothedCps = 0.0;
         }
         m_pending.push_back(edge);

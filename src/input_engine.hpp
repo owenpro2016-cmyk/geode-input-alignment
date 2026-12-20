@@ -32,7 +32,7 @@ public:
     bool empty() const;
     bool isFull(size_t limit) const;
     size_t size() const;
-    void enqueue(InputEdge edge, uint64_t updateIndex, bool spamEnabled = false, int targetCps = 14, bool adaptive = false, float delayMs = 0.08f);
+    void enqueue(InputEdge edge, uint64_t updateIndex, bool spamEnabled = false, int targetCps = 14, float delayMs = 0.08f);
     void defer(InputEdge edge);
     std::vector<InputEdge> drain();
 private:

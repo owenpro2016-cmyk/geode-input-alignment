@@ -5,9 +5,9 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Physics-callback input scheduling with adaptive manual spam cadence control.",
+  "description": "Physics-callback input scheduling with fixed spam cadence and short-click recovery.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
   },
@@ -47,8 +47,8 @@
     },
     "preserve-short-taps": {
       "type": "bool",
-      "name": "Preserve short taps",
-      "description": "If a press and its release are captured between the same physics callbacks, defer the release until the next eligible callback so the press is not collapsed into a zero-tick tap. This can add up to one physics callback of release delay.",
+      "name": "Click Recovery",
+      "description": "If a press and its release arrive between the same physics callbacks, defer the release until the next eligible callback so the press is not collapsed into a zero-tick click.",
       "default": true
     },
     "physics-title": {
@@ -110,19 +110,13 @@
     "input-spam-target-cps": {
       "type": "int",
       "name": "Target CPS",
-      "description": "Manual cadence cap, from 10 to 18 complete taps per second.",
+      "description": "Fixed cadence target, from 10 to 18 complete press/release cycles per second. Captured input is scheduled; missing taps are not invented.",
       "default": 14,
       "min": 10,
       "max": 18,
       "control": {
         "slider": true
       }
-    },
-    "input-spam-adaptive": {
-      "type": "bool",
-      "name": "Adaptive rhythm detection",
-      "description": "Estimate your manual tap rhythm and adapt the active cadence target, clamped to 10–18 CPS. It only delays faster edges; it never speeds up slower input.",
-      "default": false
     },
     "input-spam-delay-ms": {
       "type": "float",
@@ -137,7 +131,7 @@
     },
     "input-spam-info": {
       "type": "info",
-      "description": "CPS is estimated from successive press edges. The scheduler preserves event order and only delays input; actual registered CPS depends on game physics callbacks and device timing. Physical two-finger identity is not yet available from the current handleButton hook."
+      "description": "Adaptive rhythm has been removed. The target is a fixed cadence for complete press/release cycles. Actual delivery can differ because Geometry Dash consumes queued inputs on physics callbacks. Click Recovery cannot recreate a touch event Android never sent."
     }
   }
 }

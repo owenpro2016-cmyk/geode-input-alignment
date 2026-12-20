@@ -97,7 +97,6 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
             {down, button, isPlayer1}, m_fields->updateIndex,
             mod->getSettingValue<bool>("input-spam-enabled"),
             static_cast<int>(mod->getSettingValue<int64_t>("input-spam-target-cps")),
-            mod->getSettingValue<bool>("input-spam-adaptive"),
             mod->getSettingValue<float>("input-spam-delay-ms"));
         stats.peakQueue = std::max(stats.peakQueue, m_fields->engine.size());
         stats.currentQueueDepth = m_fields->engine.size();
