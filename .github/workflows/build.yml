@@ -5,6 +5,9 @@ on:
   push:
     branches: ["**"]
 
+permissions:
+  contents: write
+
 jobs:
   android64:
     name: Build Android arm64
@@ -17,9 +20,21 @@ jobs:
         with:
           target: Android64
           sdk: nightly
-      - name: Upload .geode artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Input-Alignment-Android64
-          path: ${{ steps.build.outputs.build-output }}/*.geode
-          if-no-files-found: error
+      - name: Publish direct .geode download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FILE="$(find "${{ steps.build.outputs.build-output }}" -maxdepth 1 -type f -name '*.geode' -print -quit)"
+          if [ -z "$FILE" ]; then
+            echo "No .geode package was produced."
+            exit 1
+          fi
+          VERSION="$(jq -r '.version' mod.json)"
+          TAG="v$VERSION"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Input Alignment $TAG" --notes "Android arm64 Geode package. Download the .geode asset directly; no ZIP extraction is needed."
+          fi
+          gh release upload "$TAG" "$FILE" --clobber
