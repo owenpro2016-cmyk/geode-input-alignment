@@ -5,31 +5,74 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Experimental frame-boundary input buffering for Geometry Dash.",
+  "description": "Input buffering prototype with a floating in-game diagnostics bubble.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
+  },
+  "resources": {
+    "sprites": [
+      "resources/*.png"
+    ]
   },
   "tags": [
     "gameplay",
     "utility",
+    "interface",
     "offline"
   ],
   "settings": {
+    "core-title": {
+      "type": "title",
+      "name": "INPUT BUFFER"
+    },
     "enabled": {
       "type": "bool",
       "name": "Enable input buffering",
-      "description": "Queue gameplay input edges and replay them immediately before the next game-layer update.",
+      "description": "Queue press/release edges and replay them before the next game-layer update.",
       "default": false
     },
     "max-queued-edges": {
       "type": "int",
       "name": "Maximum queued edges",
-      "description": "Safety limit. If the queue is full, the next input is passed through immediately.",
+      "description": "Maximum number of pending press/release edges. When full, older edges are flushed first to preserve order.",
       "default": 64,
       "min": 8,
-      "max": 256
+      "max": 256,
+      "control": {
+        "slider": true
+      }
+    },
+    "overlay-title": {
+      "type": "title",
+      "name": "IN-GAME OVERLAY"
+    },
+    "show-floating-button": {
+      "type": "bool",
+      "name": "Show floating diagnostics button",
+      "description": "Show the small Input Alignment bubble while playing a level.",
+      "default": true
+    },
+    "show-runtime-stats": {
+      "type": "bool",
+      "name": "Show runtime statistics",
+      "description": "Include queue counters and update timing in the floating button panel.",
+      "default": true
+    },
+    "diagnostics-title": {
+      "type": "title",
+      "name": "DIAGNOSTICS"
+    },
+    "log-buffer-events": {
+      "type": "bool",
+      "name": "Log queue flushes",
+      "description": "Write a short summary to the Geode log whenever queued edges are delivered.",
+      "default": false
+    },
+    "about-info": {
+      "type": "info",
+      "description": "This release tracks game-layer update calls for diagnostics. It does not claim access to exact internal physics sub-ticks or collision timing."
     }
   }
 }
