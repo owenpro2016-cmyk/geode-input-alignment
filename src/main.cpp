@@ -91,8 +91,9 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
 };
 
 class $modify(InputAlignmentPlayLayer, PlayLayer) {
-    bool init() {
-        if (!PlayLayer::init()) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        // PlayLayer::init in the 2.2091 bindings requires both arguments.
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
         if (Mod::get()->getSettingValue<bool>("show-floating-button")) {
             addFloatingButton();
