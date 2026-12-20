@@ -147,17 +147,17 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
                 ? static_cast<double>(stats.totalQueueAgeUpdates) / stats.queuedDelivered : 0.0;
             body += fmt::format(
                 "\n\n<cy>PHYSICS CALLBACKS</c>\nTotal: {}\nHalf-tick: {}\nFull-tick: {}\nLast-tick: {}"
-                "\nLast physics dt: {:.6f} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
+                "\nLast physics dt: {} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
                 "\n\n<cy>INPUT QUEUE</c>\nCaptured: {}\nDelivered: {}\nFlushes: {}\nOverflows: {}"
                 "\nPeak queue depth: {}\nLast flush edges: {}\nLast flush average age: {} updates"
                 "\nLifetime average age: {:.3f} updates\nMaximum observed age: {} updates"
-                "\n\n<cy>RENDER/UPDATE (not physics ticks)</c>\nUpdate calls: {}\nLast update dt: {:.6f} s",
+                "\n\n<cy>RENDER/UPDATE (not physics ticks)</c>\nUpdate calls: {}\nLast update dt: {} s",
                 stats.physicsCalls, stats.halfTickCalls, stats.fullTickCalls, stats.lastTickCalls,
-                stats.lastPhysicsDelta, stats.lastWasHalfTick ? "yes" : "no",
+                static_cast<double>(stats.lastPhysicsDelta), stats.lastWasHalfTick ? "yes" : "no",
                 stats.lastWasLastTick ? "yes" : "no", stats.captured, stats.delivered,
                 stats.flushes, stats.overflows, stats.currentQueueDepth, stats.peakQueue, stats.lastFlushEdges,
                 stats.lastFlushAgeUpdates, averageAge, stats.maxQueueAgeUpdates,
-                stats.updateCount, stats.lastDelta);
+                stats.updateCount, static_cast<double>(stats.lastDelta));
         }
         body += "\n\n<cr>Scheduling only: gravity, jump force, velocity and hitboxes are unchanged.</c>";
         FLAlertLayer::create("Input Alignment Diagnostics", body.c_str(), "Close")->show();
