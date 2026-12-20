@@ -123,9 +123,9 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         auto* mod = Mod::get();
         if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
             m_player1 && m_player1->m_isDart) {
+            // Keep the user's real input flowing; use it only as the AI preference.
             m_fields->manualPreference = down;
             m_fields->aiButton = button;
-            return;
         }
         auto& stats = ia::runtimeStats();
 
@@ -214,121 +214,6 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
             GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
             m_fields->aiActive = false;
             m_fields->aiHeld = false;
-        }
-    }
-};
-
-class $modify(InputAlignmentPlayLayer, PlayLayer) {
-    struct Fields {
-        CCMenu* floatingMenu = nullptr;
-    };
-    bool init(GJGameLevel* level, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, dontCreateObjects)) return false;
-        if (Mod::get()->getSettingValue<bool>("show-floating-button")) addFloatingButton();
-        return true;
-    }
-
-    void addFloatingButton() {
-        auto* menu = CCMenu::create();
-        if (!menu) return;
-        menu->setID("input-alignment-floating-menu"_spr);
-        menu->setPosition(ccp(0, 0));
-        auto* sprite = CCSprite::createWithSpriteFrameName("GJ_infoIcon_001.png");
-        if (!sprite) return;
-        sprite->setColor(ccc3(80, 220, 255));
-        sprite->setScale(0.62f);
-        auto* button = CCMenuItemSpriteExtra::create(
-            sprite, this, menu_selector(InputAlignmentPlayLayer::onInputAlignmentButton));
-        if (!button) return;
-        button->setID("input-alignment-floating-button"_spr);
-        const auto winSize = CCDirector::get()->getWinSize();
-        button->setPosition(ccp(winSize.width - 31.f, winSize.height * 0.56f));
-        menu->addChild(button);
-        this->addChild(menu, 9999);
-        m_fields->floatingMenu = menu;
-    }
-
-    void onInputAlignmentButton(CCObject*) {
-        showQuickSettings(0);
-    }
-
-    void showQuickSettings(int page) {
-        auto* mod = Mod::get();
-        if (page == 0) {
-            const bool value = mod->getSettingValue<bool>("enabled");
-            createQuickPopup("Input Alignment", fmt::format(
-                "Input buffering: <cy>{}</c>\nReplay captured press/release events on physics callbacks.",
-                value ? "ON" : "OFF"), "Toggle", "Next",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("enabled", !value);
-                    showQuickSettings(1);
-                });
-        }
-        else if (page == 1) {
-            const bool value = mod->getSettingValue<bool>("input-spam-enabled");
-            createQuickPopup("Input Spam", fmt::format(
-                "Cadence scheduling: <cy>{}</c>\nConfigured rate: {} CPS (schedules captured taps; does not invent missing taps).",
-                value ? "ON" : "OFF", mod->getSettingValue<int64_t>("input-spam-target-cps")),
-                "Toggle", "Next", [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("input-spam-enabled", !value);
-                    showQuickSettings(2);
-                });
-        }
-        else if (page == 2) {
-            const bool value = mod->getSettingValue<bool>("preserve-short-taps");
-            createQuickPopup("Click Recovery", fmt::format(
-                "Short-tap protection: <cy>{}</c>\nA release can be deferred one eligible callback when both edges arrive together.",
-                value ? "ON" : "OFF"), "Toggle", "Next",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("preserve-short-taps", !value);
-                    showQuickSettings(3);
-                });
-        }
-        else if (page == 3) {
-            const bool value = mod->getSettingValue<bool>("wave-ai-enabled");
-            createQuickPopup("Wave AI", fmt::format(
-                "Predictive Wave steering: <cy>{}</c>\\nUses your hold/release rhythm as a preference and selects the safer direction ahead.",
-                value ? "ON" : "OFF"), "Toggle", "Next",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("wave-ai-enabled", !value);
-                    showQuickSettings(4);
-                });
-        }
-        else if (page == 4) {
-            const bool value = mod->getSettingValue<bool>("wave-ai-trajectory");
-            createQuickPopup("Invisible Show Trajectory", fmt::format(
-                "Collision prediction: <cy>{}</c>\\nTests both diagonal paths against upcoming collision blocks. No visible line is drawn.",
-                value ? "ON" : "OFF"), "Toggle", "Next",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<bool>("wave-ai-trajectory", !value);
-                    showQuickSettings(5);
-                });
-        }
-        else if (page == 5) {
-            const int64_t value = mod->getSettingValue<int64_t>("wave-ai-bias");
-            const char* label = value == 1 ? "Prefer UP" : value == 2 ? "Prefer DOWN" : "AUTO / follow my hold";
-            createQuickPopup("Wave Direction", fmt::format(
-                "Current preference: <cy>{}</c>\\nToggle cycles Auto -> Up -> Down.",
-                label), "Toggle", "Next",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (toggle) Mod::get()->setSettingValue<int64_t>("wave-ai-bias", (value + 1) % 3);
-                    showQuickSettings(6);
-                });
-        }
-        else if (page == 6) {
-            const bool value = mod->getSettingValue<bool>("show-floating-button");
-            createQuickPopup("Floating Button", fmt::format(
-                "Floating icon: <cy>{}</c>", value ? "ON" : "OFF"), "Toggle", "Close",
-                [this, value](FLAlertLayer*, bool toggle) {
-                    if (!toggle) return;
-                    const bool next = !value;
-                    Mod::get()->setSettingValue<bool>("show-floating-button", next);
-                    if (m_fields->floatingMenu) {
-                        m_fields->floatingMenu->removeFromParent();
-                        m_fields->floatingMenu = nullptr;
-                    }
-                    if (next) addFloatingButton();
-                });
         }
     }
 };

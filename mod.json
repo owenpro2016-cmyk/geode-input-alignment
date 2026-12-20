@@ -7,7 +7,7 @@
   "name": "Input Alignment",
   "version": "1.0.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Input timing tools, short-click recovery, predictive Wave steering and in-level quick controls.",
+  "description": "Input timing tools, short-click recovery and experimental predictive Wave steering.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
   },
@@ -66,16 +66,6 @@
       "name": "Wait for last physics callback",
       "description": "Replay only when processCommands marks the callback as the last tick. Can add more latency; compare separately.",
       "default": false
-    },
-    "overlay-title": {
-      "type": "title",
-      "name": "IN-GAME OVERLAY"
-    },
-    "show-floating-button": {
-      "type": "bool",
-      "name": "Show floating quick-controls button",
-      "description": "Show the in-level bubble that opens quick settings.",
-      "default": true
     },
     "show-runtime-stats": {
       "type": "bool",

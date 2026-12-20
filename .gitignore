@@ -1,8 +1,0 @@
-build/
-build-*/
-geode/
-cmake-build-*/
-.idea/
-.vscode/
-*.geode
-*.so
