@@ -5,7 +5,7 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "developer": "owenpro2016-cmyk",
   "description": "Physics-callback input scheduling with fixed spam cadence and short-click recovery.",
   "links": {
@@ -93,10 +93,6 @@
       "description": "Write a summary to the Geode log whenever queued edges are replayed.",
       "default": false
     },
-    "about-info": {
-      "type": "info",
-      "description": "Scheduling uses GJBaseGameLayer::processCommands(float,bool,bool). Short-tap preservation may delay a release by one eligible callback. The mod does not alter gravity, jump force, velocity, collision geometry or arbitrary sub-tick timestamps."
-    },
     "input-spam-title": {
       "type": "title",
       "name": "INPUT SPAM"
@@ -128,10 +124,6 @@
       "control": {
         "slider": true
       }
-    },
-    "input-spam-info": {
-      "type": "info",
-      "description": "Adaptive rhythm has been removed. The target is a fixed cadence for complete press/release cycles. Actual delivery can differ because Geometry Dash consumes queued inputs on physics callbacks. Click Recovery cannot recreate a touch event Android never sent."
     }
   }
 }
