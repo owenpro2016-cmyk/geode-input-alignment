@@ -158,34 +158,49 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
     }
 
     void onInputAlignmentButton(CCObject*) {
-        auto* mod = Mod::get();
-        const auto& stats = ia::runtimeStats();
-        std::string body = fmt::format(
-            "Buffering: <co>{}</c>\nQueue limit: {}\nPreserve short taps: {}\nWait for full tick: {}\nWait for last callback: {}",
-            mod->getSettingValue<bool>("enabled") ? "ENABLED" : "DISABLED",
-            mod->getSettingValue<int64_t>("max-queued-edges"),
-            mod->getSettingValue<bool>("preserve-short-taps") ? "ON" : "OFF",
-            mod->getSettingValue<bool>("wait-for-full-tick") ? "ON" : "OFF",
-            mod->getSettingValue<bool>("wait-for-last-tick") ? "ON" : "OFF");
+        showQuickSettings(0);
+    }
 
-        if (mod->getSettingValue<bool>("show-runtime-stats")) {
-            const double averageAge = stats.queuedDelivered
-                ? static_cast<double>(stats.totalQueueAgeUpdates) / stats.queuedDelivered : 0.0;
-            body += fmt::format(
-                "\n\n<cy>PHYSICS CALLBACKS</c>\nTotal: {}\nHalf-tick: {}\nFull-tick: {}\nLast-tick: {}"
-                "\nLast physics dt: {} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
-                "\n\n<cy>INPUT QUEUE</c>\nCaptured: {}\nDelivered: {}\nFlushes: {}\nOverflows: {}"
-                "\nPeak queue depth: {}\nCurrent queue depth: {}\nLast flush edges: {}\nLast flush average age: {} updates"
-                "\nLifetime average age: {} updates\nMaximum observed age: {} updates"
-                "\n\n<cy>RENDER/UPDATE (not physics ticks)</c>\nUpdate calls: {}\nLast update dt: {} s",
-                stats.physicsCalls, stats.halfTickCalls, stats.fullTickCalls, stats.lastTickCalls,
-                static_cast<double>(stats.lastPhysicsDelta), stats.lastWasHalfTick ? "yes" : "no",
-                stats.lastWasLastTick ? "yes" : "no", stats.captured, stats.delivered,
-                stats.flushes, stats.overflows, stats.peakQueue, stats.currentQueueDepth, stats.lastFlushEdges,
-                stats.lastFlushAgeUpdates, averageAge, stats.maxQueueAgeUpdates,
-                stats.updateCount, static_cast<double>(stats.lastDelta));
+    void showQuickSettings(int page) {
+        auto* mod = Mod::get();
+        if (page == 0) {
+            const bool value = mod->getSettingValue<bool>("enabled");
+            createQuickPopup("Input Alignment", fmt::format(
+                "Input buffering: <cy>{}</c>\nReplay captured press/release events on physics callbacks.",
+                value ? "ON" : "OFF"), "Toggle", "Next",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("enabled", !value);
+                    showQuickSettings(1);
+                });
         }
-        body += "\n\n<cr>Scheduling only: gravity, jump force, velocity and hitboxes are unchanged. Short-tap preservation may add up to one physics callback to a release.</c>";
-        FLAlertLayer::create("Input Alignment Diagnostics", body.c_str(), "Close")->show();
+        else if (page == 1) {
+            const bool value = mod->getSettingValue<bool>("input-spam-enabled");
+            createQuickPopup("Input Spam", fmt::format(
+                "Cadence scheduling: <cy>{}</c>\nConfigured rate: {} CPS (schedules captured taps; does not invent missing taps).",
+                value ? "ON" : "OFF", mod->getSettingValue<int64_t>("input-spam-target-cps")),
+                "Toggle", "Next", [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("input-spam-enabled", !value);
+                    showQuickSettings(2);
+                });
+        }
+        else if (page == 2) {
+            const bool value = mod->getSettingValue<bool>("preserve-short-taps");
+            createQuickPopup("Click Recovery", fmt::format(
+                "Short-tap protection: <cy>{}</c>\nA release can be deferred one eligible callback when both edges arrive together.",
+                value ? "ON" : "OFF"), "Toggle", "Next",
+                [this, value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("preserve-short-taps", !value);
+                    showQuickSettings(3);
+                });
+        }
+        else if (page == 3) {
+            const bool value = mod->getSettingValue<bool>("show-floating-button");
+            createQuickPopup("Floating Button", fmt::format(
+                "Floating icon setting: <cy>{}</c>\nChanging this setting applies the visibility preference next time a level is opened.",
+                value ? "ON" : "OFF"), "Toggle", "Close",
+                [value](FLAlertLayer*, bool toggle) {
+                    if (toggle) Mod::get()->setSettingValue<bool>("show-floating-button", !value);
+                });
+        }
     }
 };

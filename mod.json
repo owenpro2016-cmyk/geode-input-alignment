@@ -5,9 +5,9 @@
   },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Physics-callback input scheduling with fixed spam cadence and short-click recovery.",
+  "description": "In-level quick controls for input buffering, spam cadence and short-tap recovery.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
   },
@@ -73,8 +73,8 @@
     },
     "show-floating-button": {
       "type": "bool",
-      "name": "Show floating diagnostics button",
-      "description": "Show the Input Alignment diagnostics bubble while playing.",
+      "name": "Show floating quick-controls button",
+      "description": "Show the in-level bubble that opens quick settings.",
       "default": true
     },
     "show-runtime-stats": {
@@ -105,8 +105,8 @@
     },
     "input-spam-target-cps": {
       "type": "int",
-      "name": "Target CPS",
-      "description": "Fixed cadence target, from 10 to 18 complete press/release cycles per second. Captured input is scheduled; missing taps are not invented.",
+      "name": "Maximum CPS",
+      "description": "Maximum cadence for captured press/release edges. This does not generate additional taps.",
       "default": 14,
       "min": 10,
       "max": 18,
