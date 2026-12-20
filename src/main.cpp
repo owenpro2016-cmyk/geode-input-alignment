@@ -150,7 +150,7 @@ class $modify(InputAlignmentPlayLayer, PlayLayer) {
                 "\nLast physics dt: {} s\nLast callback half-tick: {}\nLast callback last-tick: {}"
                 "\n\n<cy>INPUT QUEUE</c>\nCaptured: {}\nDelivered: {}\nFlushes: {}\nOverflows: {}"
                 "\nPeak queue depth: {}\nLast flush edges: {}\nLast flush average age: {} updates"
-                "\nLifetime average age: {:.3f} updates\nMaximum observed age: {} updates"
+                "\nLifetime average age: {} updates\nMaximum observed age: {} updates"
                 "\n\n<cy>RENDER/UPDATE (not physics ticks)</c>\nUpdate calls: {}\nLast update dt: {} s",
                 stats.physicsCalls, stats.halfTickCalls, stats.fullTickCalls, stats.lastTickCalls,
                 static_cast<double>(stats.lastPhysicsDelta), stats.lastWasHalfTick ? "yes" : "no",
