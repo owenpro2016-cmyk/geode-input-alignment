@@ -43,3 +43,6 @@ Before accepting a change:
 ## Asset validation
 
 The repository PNG assets are generated as valid RGBA PNG files and must pass Geode's sprite decoder during packaging.
+
+
+Sprite note: `resources/input_alignment_orb.png` is a generated 128×128 RGBA PNG; its PNG chunks and zlib stream are generated with CRC validation.
