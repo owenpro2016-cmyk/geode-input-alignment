@@ -23,7 +23,7 @@ int wavePathClearance(PlayerObject* player, CCArray* blocks, bool hold, int step
     playerRect.size.height += 3.f;
     playerRect.origin.x -= 1.5f;
     playerRect.origin.y -= 1.5f;
-    float dy = dx * (player->m_isMini ? 2.f : 1.f);
+    float dy = dx; // Mini-wave scaling is not exposed by this SDK binding.
     const bool movingUp = hold != player->m_isUpsideDown;
     if (!movingUp) dy = -dy;
 
