@@ -1,0 +1,35 @@
+{
+  "geode": "5.0.0",
+  "gd": {
+    "android": "2.2091"
+  },
+  "id": "owenpro2016.input-alignment",
+  "name": "Input Alignment",
+  "version": "0.1.0",
+  "developer": "owenpro2016-cmyk",
+  "description": "Experimental frame-boundary input buffering for Geometry Dash.",
+  "links": {
+    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
+  },
+  "tags": [
+    "gameplay",
+    "utility",
+    "offline"
+  ],
+  "settings": {
+    "enabled": {
+      "type": "bool",
+      "name": "Enable input buffering",
+      "description": "Queue gameplay input edges and replay them immediately before the next game-layer update.",
+      "default": false
+    },
+    "max-queued-edges": {
+      "type": "int",
+      "name": "Maximum queued edges",
+      "description": "Safety limit. If the queue is full, the next input is passed through immediately.",
+      "default": 64,
+      "min": 8,
+      "max": 256
+    }
+  }
+}
