@@ -54,25 +54,36 @@ namespace ia {
         }
 
         if (spamEnabled) {
-            targetCps = std::clamp(targetCps, 10, 18);
-            // The slider is a maximum: slower natural input stays untouched;
-            // faster input is paced down to the selected CPS ceiling.
-            const int measuredCps = m_smoothedCps > 0.0
-                ? static_cast<int>(std::lround(m_smoothedCps))
-                : targetCps;
-            const int effectiveCps = std::clamp(std::min(targetCps, measuredCps), 1, 18);
-            stats.activeCps = effectiveCps;
-            const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
-                std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
-            const auto delay = std::chrono::duration_cast<Clock::duration>(
-                std::chrono::duration<double, std::milli>(
-                    std::clamp(static_cast<double>(delayMs), 0.08, 100.0)));
-            auto due = now + delay;
-            if (m_lastDue.time_since_epoch().count() != 0) {
-                due = std::max(due, m_lastDue + edgeSpacing);
+            if (edge.down) {
+                targetCps = std::clamp(targetCps, 10, 18);
+                // Only pace new presses. A held button must remain down until
+                // the real release arrives; release edges must never receive
+                // another CPS interval or the hold can feel truncated.
+                const int measuredCps = m_smoothedCps > 0.0
+                    ? static_cast<int>(std::lround(m_smoothedCps))
+                    : targetCps;
+                const int effectiveCps = std::clamp(std::min(targetCps, measuredCps), 1, 18);
+                stats.activeCps = effectiveCps;
+                const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
+                    std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
+                const auto delay = std::chrono::duration_cast<Clock::duration>(
+                    std::chrono::duration<double, std::milli>(
+                        std::clamp(static_cast<double>(delayMs), 0.08, 100.0)));
+                auto due = now + delay;
+                if (m_lastDue.time_since_epoch().count() != 0) {
+                    due = std::max(due, m_lastDue + edgeSpacing);
+                }
+                edge.dueAt = due;
+                m_lastDue = due;
             }
-            edge.dueAt = due;
-            m_lastDue = due;
+            else {
+                // Deliver release as soon as its corresponding press has been
+                // delivered. Do not apply the spam cadence to hold duration.
+                edge.dueAt = m_lastDue.time_since_epoch().count() != 0
+                    ? std::max(now, m_lastDue)
+                    : now;
+                m_lastDue = Clock::time_point{};
+            }
         }
         else {
             edge.dueAt = now;
