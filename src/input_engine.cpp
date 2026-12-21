@@ -6,16 +6,6 @@
 namespace ia {
     namespace {
         using Clock = std::chrono::steady_clock;
-        // GD's standard physics cadence is 240 steps/second. Quantizing only
-        // the due time keeps real press/release edges aligned to physics without
-        // manufacturing additional button events.
-        Clock::time_point alignPhysicsTime(Clock::time_point value) {
-            constexpr double tickSeconds = 1.0 / 240.0;
-            const double ticks = std::chrono::duration<double>(value.time_since_epoch()).count() / tickSeconds;
-            const auto nextTick = std::ceil(ticks - 1e-9);
-            return Clock::time_point(std::chrono::duration_cast<Clock::duration>(
-                std::chrono::duration<double>(nextTick * tickSeconds)));
-        }
     }
 
     RuntimeStats& runtimeStats() {
@@ -30,7 +20,7 @@ namespace ia {
     size_t InputEngine::size() const { return m_pending.size() + m_deferred.size(); }
 
     void InputEngine::enqueue(InputEdge edge, uint64_t updateIndex, bool spamEnabled,
-        int targetCps, float delayMs, bool alignToPhysics) {
+        int targetCps, float delayMs) {
         const auto now = Clock::now();
         edge.sequence = m_nextSequence++;
         edge.capturedAtUpdate = updateIndex;
@@ -64,7 +54,6 @@ namespace ia {
             auto due = now + delay;
             if (m_lastDue.time_since_epoch().count() != 0)
                 due = std::max(due, m_lastDue + spacing);
-            if (alignToPhysics) due = alignPhysicsTime(due);
             edge.dueAt = due;
             m_lastDue = due;
         }
@@ -78,7 +67,6 @@ namespace ia {
         }
         else {
             auto due = now + delay;
-            if (alignToPhysics) due = alignPhysicsTime(due);
             edge.dueAt = due;
             stats.activeCps = 0;
         }
