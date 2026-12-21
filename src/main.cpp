@@ -116,6 +116,7 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         bool aiActive = false;
         bool aiHeld = false;
         bool manualPreference = false;
+        std::chrono::steady_clock::time_point manualOverrideUntil{};
         int aiButton = 1;
     };
 
@@ -123,11 +124,14 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         auto* mod = Mod::get();
         if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
             m_player1 && m_player1->m_isDart) {
-            // Wave AI owns the actual button state while active. Manual touches
-            // are preferences only; never enqueue them or they can arrive late
-            // and leave the Wave held after the AI has released it.
+            // Give direct manual input priority briefly. This keeps the Wave
+            // controllable and prevents buffered edges from arriving late.
             m_fields->manualPreference = down;
             m_fields->aiButton = button;
+            m_fields->manualOverrideUntil =
+                std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
+            m_fields->aiHeld = down;
+            GJBaseGameLayer::handleButton(down, button, isPlayer1);
             return;
         }
         auto& stats = ia::runtimeStats();
@@ -200,6 +204,9 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
                 GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
                 m_fields->aiHeld = false;
                 m_fields->aiActive = true;
+            }
+            if (std::chrono::steady_clock::now() < m_fields->manualOverrideUntil) {
+                return;
             }
             const int lookahead = static_cast<int>(std::clamp<int64_t>(
                 mod->getSettingValue<int64_t>("wave-ai-lookahead"), 8, 32));
