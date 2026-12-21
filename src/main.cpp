@@ -119,6 +119,7 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         GJBaseGameLayer::update(dt);
     }
 
+public:
     void flushForPhysics() {
         auto& stats = ia::runtimeStats();
         const bool fullAllowed = !Mod::get()->getSettingValue<bool>("wait-for-full-tick") ||
