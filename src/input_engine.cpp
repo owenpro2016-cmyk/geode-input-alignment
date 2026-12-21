@@ -77,17 +77,19 @@ namespace ia {
                 m_lastDue = due;
             }
             else {
-                // Deliver release as soon as its corresponding press has been
-                // delivered. Do not apply the spam cadence to hold duration.
+                // Release follows its matching press, but is never delayed by
+                // another full spam interval once the press has been delivered.
                 edge.dueAt = m_lastDue.time_since_epoch().count() != 0
-                    ? std::max(now, m_lastDue)
-                    : now;
+                    ? std::max(now + std::chrono::milliseconds(1), m_lastDue)
+                    : now + std::chrono::milliseconds(1);
                 m_lastDue = Clock::time_point{};
             }
         }
         else {
-            edge.dueAt = now;
-            m_lastDue = Clock::time_point{};
+            const auto delay = std::chrono::duration_cast<Clock::duration>(
+                std::chrono::duration<double, std::milli>(
+                    std::clamp(static_cast<double>(delayMs), 1.0, 100.0)));
+            edge.dueAt = now + delay;
             stats.activeCps = 0;
         }
         m_pending.push_back(edge);
