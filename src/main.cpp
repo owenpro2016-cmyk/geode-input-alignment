@@ -1,6 +1,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/PlayerObject.hpp>
 #include "input_engine.hpp"
 #include <algorithm>
 #include <string>
@@ -109,11 +110,6 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
 
         const bool fullAllowed = !Mod::get()->getSettingValue<bool>("wait-for-full-tick") || !isHalfTick;
         const bool lastAllowed = !Mod::get()->getSettingValue<bool>("wait-for-last-tick") || isLastTick;
-        if (fullAllowed && lastAllowed) {
-            // Dispatch BEFORE the game's command/physics processing. Never flush
-            // from update() after physics has already advanced.
-            flushPending(this, m_fields->engine, m_fields->updateIndex);
-        }
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
     }
 
@@ -123,7 +119,23 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         ++stats.updateCount;
         stats.lastDelta = dt;
         GJBaseGameLayer::update(dt);
-        // Deliberately no post-update flush: that was applying inputs after the
-        // current physics frame and caused Straight Fly / buffer desync.
+    }
+
+    void flushForPhysics() {
+        flushPending(this, m_fields->engine, m_fields->updateIndex);
+    }
+};
+
+class $modify(InputAlignmentPlayer, PlayerObject) {
+    static void onModify(auto& self) {
+        (void) self.setHookPriority("PlayerObject::update", Priority::VeryEarly);
+    }
+
+    void update(float dt) {
+        auto* layer = PlayLayer::get();
+        if (layer && this == layer->m_player1) {
+            static_cast<InputAlignmentLayer*>(layer)->flushForPhysics();
+        }
+        PlayerObject::update(dt);
     }
 };
