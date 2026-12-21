@@ -128,14 +128,18 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         // Forward physical input immediately. Deferring a down/up pair to a
         // later physics callback can leave a held button in an inconsistent
         // state on mobile, so gameplay input is never buffered.
-        if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
-            m_player1 && m_player1->m_isDart) {
-            m_fields->manualPreference = down;
+        if (isPlayer1) {
+            // Track the physical state even if the player leaves Wave before
+            // releasing, so the next Wave segment cannot inherit a stale hold.
             m_fields->manualIsDown = down;
-            m_fields->aiButton = button;
-            m_fields->aiHeld = down;
-            m_fields->manualOverrideUntil =
-                std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
+            if (mod->getSettingValue<bool>("wave-ai-enabled") &&
+                m_player1 && m_player1->m_isDart) {
+                m_fields->manualPreference = down;
+                m_fields->aiButton = button;
+                m_fields->aiHeld = down;
+                m_fields->manualOverrideUntil =
+                    std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
+            }
         }
 
         GJBaseGameLayer::handleButton(down, button, isPlayer1);
