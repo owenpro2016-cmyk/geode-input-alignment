@@ -85,15 +85,16 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         const bool spam = bufferEnabled && mod->getSettingValue<bool>("input-spam-enabled");
         const int cps = static_cast<int>(std::clamp<int64_t>(
             mod->getSettingValue<int64_t>("input-spam-target-cps"), 10, 18));
-        const float latency = bufferEnabled ? static_cast<float>(std::clamp<int64_t>(
-            mod->getSettingValue<int64_t>("buffer-latency-ms"), 1, 100)) : 1.f;
+        const float latency = straightFly ? 1.f : (bufferEnabled ? static_cast<float>(
+            std::clamp<int64_t>(mod->getSettingValue<int64_t>("buffer-latency-ms"), 1, 100)) : 1.f);
         const float spamLatency = static_cast<float>(std::clamp<int64_t>(
             mod->getSettingValue<int64_t>("input-spam-delay-ms"), 1, 100));
 
-        // Only physical edges enter the queue. Straight Fly uses the same real
-        // edges, quantized to a 240 Hz physics boundary; no click is synthesized.
+        // Only physical edges enter the queue. The queue is drained at the
+        // PlayerObject update boundary, immediately before actual player physics.
+        // Straight Fly uses a 1 ms minimum and never synthesizes clicks.
         m_fields->engine.enqueue({down, button, isPlayer1}, m_fields->updateIndex,
-            spam, cps, spam ? spamLatency : latency, straightFly);
+            spam, cps, spam ? spamLatency : latency);
         stats.currentQueueDepth = m_fields->engine.size();
         stats.peakQueue = std::max(stats.peakQueue, stats.currentQueueDepth);
     }
