@@ -176,8 +176,14 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
             player && player->m_isDart;
         if (controlWave) {
             if (!m_fields->aiActive) {
-                GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
-                m_fields->aiHeld = false;
+                // Do not cancel a physical hold when Wave AI becomes active.
+                if (!m_fields->manualIsDown) {
+                    GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
+                    m_fields->aiHeld = false;
+                }
+                else {
+                    m_fields->aiHeld = true;
+                }
                 m_fields->aiActive = true;
             }
             if (m_fields->manualIsDown ||
@@ -197,9 +203,12 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
             }
         }
         else if (m_fields->aiActive) {
-            GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
+            // Preserve a real finger hold when leaving Wave mode.
+            if (!m_fields->manualIsDown) {
+                GJBaseGameLayer::handleButton(false, m_fields->aiButton, true);
+                m_fields->aiHeld = false;
+            }
             m_fields->aiActive = false;
-            m_fields->aiHeld = false;
         }
     }
 };
