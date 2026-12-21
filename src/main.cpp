@@ -108,8 +108,6 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         else ++stats.fullTickCalls;
         if (isLastTick) ++stats.lastTickCalls;
 
-        const bool fullAllowed = !Mod::get()->getSettingValue<bool>("wait-for-full-tick") || !isHalfTick;
-        const bool lastAllowed = !Mod::get()->getSettingValue<bool>("wait-for-last-tick") || isLastTick;
         GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
     }
 
@@ -122,7 +120,13 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
     }
 
     void flushForPhysics() {
-        flushPending(this, m_fields->engine, m_fields->updateIndex);
+        auto& stats = ia::runtimeStats();
+        const bool fullAllowed = !Mod::get()->getSettingValue<bool>("wait-for-full-tick") ||
+            !stats.lastWasHalfTick;
+        const bool lastAllowed = !Mod::get()->getSettingValue<bool>("wait-for-last-tick") ||
+            stats.lastWasLastTick;
+        if (fullAllowed && lastAllowed)
+            flushPending(this, m_fields->engine, m_fields->updateIndex);
     }
 };
 
