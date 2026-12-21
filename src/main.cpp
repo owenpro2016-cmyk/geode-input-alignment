@@ -116,56 +116,31 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         bool aiActive = false;
         bool aiHeld = false;
         bool manualPreference = false;
+        bool manualIsDown = false;
         std::chrono::steady_clock::time_point manualOverrideUntil{};
         int aiButton = 1;
     };
 
     void handleButton(bool down, int button, bool isPlayer1) {
         auto* mod = Mod::get();
-        if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
-            m_player1 && m_player1->m_isDart) {
-            // Give direct manual input priority briefly. This keeps the Wave
-            // controllable and prevents buffered edges from arriving late.
-            m_fields->manualPreference = down;
-            m_fields->aiButton = button;
-            m_fields->manualOverrideUntil =
-                std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
-            m_fields->aiHeld = down;
-            GJBaseGameLayer::handleButton(down, button, isPlayer1);
-            return;
-        }
         auto& stats = ia::runtimeStats();
 
-        if (m_fields->engine.isDispatching()) {
-            GJBaseGameLayer::handleButton(down, button, isPlayer1);
-            return;
-        }
-        if (!mod->getSettingValue<bool>("enabled")) {
-            GJBaseGameLayer::handleButton(down, button, isPlayer1);
-            ++stats.delivered;
-            return;
+        // Forward physical input immediately. Deferring a down/up pair to a
+        // later physics callback can leave a held button in an inconsistent
+        // state on mobile, so gameplay input is never buffered.
+        if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
+            m_player1 && m_player1->m_isDart) {
+            m_fields->manualPreference = down;
+            m_fields->manualIsDown = down;
+            m_fields->aiButton = button;
+            m_fields->aiHeld = down;
+            m_fields->manualOverrideUntil =
+                std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
         }
 
-        const auto configuredLimit = mod->getSettingValue<int64_t>("max-queued-edges");
-        const auto limit = static_cast<size_t>(std::max<int64_t>(8, configuredLimit));
-        if (m_fields->engine.isFull(limit)) {
-            ++stats.overflows;
-            if (mod->getSettingValue<bool>("flush-on-overflow")) {
-                flushPending(this, m_fields->engine, m_fields->updateIndex);
-            }
-            else {
-                GJBaseGameLayer::handleButton(down, button, isPlayer1);
-                ++stats.delivered;
-                return;
-            }
-        }
-        m_fields->engine.enqueue(
-            {down, button, isPlayer1}, m_fields->updateIndex,
-            mod->getSettingValue<bool>("input-spam-enabled"),
-            static_cast<int>(mod->getSettingValue<int64_t>("input-spam-target-cps")),
-            mod->getSettingValue<float>("input-spam-delay-ms"));
-        stats.peakQueue = std::max(stats.peakQueue, m_fields->engine.size());
-        stats.currentQueueDepth = m_fields->engine.size();
+        GJBaseGameLayer::handleButton(down, button, isPlayer1);
+        ++stats.captured;
+        ++stats.delivered;
     }
 
     void processCommands(float dt, bool isHalfTick, bool isLastTick) {
@@ -205,7 +180,8 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
                 m_fields->aiHeld = false;
                 m_fields->aiActive = true;
             }
-            if (std::chrono::steady_clock::now() < m_fields->manualOverrideUntil) {
+            if (m_fields->manualIsDown ||
+                std::chrono::steady_clock::now() < m_fields->manualOverrideUntil) {
                 return;
             }
             const int lookahead = static_cast<int>(std::clamp<int64_t>(
