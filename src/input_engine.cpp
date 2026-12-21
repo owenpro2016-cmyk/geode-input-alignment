@@ -65,10 +65,10 @@ namespace ia {
                 const int effectiveCps = std::clamp(std::min(targetCps, measuredCps), 1, 18);
                 stats.activeCps = effectiveCps;
                 const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
-                    std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
+                    std::chrono::duration<double>(1.0 / static_cast<double>(effectiveCps)));
                 const auto delay = std::chrono::duration_cast<Clock::duration>(
                     std::chrono::duration<double, std::milli>(
-                        std::clamp(static_cast<double>(delayMs), 0.08, 100.0)));
+                        std::clamp(static_cast<double>(delayMs), 1.0, 100.0)));
                 auto due = now + delay;
                 if (m_lastDue.time_since_epoch().count() != 0) {
                     due = std::max(due, m_lastDue + edgeSpacing);
