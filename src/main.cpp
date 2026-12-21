@@ -138,7 +138,8 @@ class $modify(InputAlignmentPlayer, PlayerObject) {
     void update(float dt) {
         auto* layer = PlayLayer::get();
         if (layer && this == layer->m_player1) {
-            static_cast<InputAlignmentLayer*>(layer)->flushForPhysics();
+            auto* baseLayer = static_cast<GJBaseGameLayer*>(layer);
+            static_cast<InputAlignmentLayer*>(baseLayer)->flushForPhysics();
         }
         PlayerObject::update(dt);
     }
