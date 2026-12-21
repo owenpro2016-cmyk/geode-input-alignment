@@ -123,9 +123,12 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         auto* mod = Mod::get();
         if (isPlayer1 && mod->getSettingValue<bool>("wave-ai-enabled") &&
             m_player1 && m_player1->m_isDart) {
-            // Keep the user's real input flowing; use it only as the AI preference.
+            // Wave AI owns the actual button state while active. Manual touches
+            // are preferences only; never enqueue them or they can arrive late
+            // and leave the Wave held after the AI has released it.
             m_fields->manualPreference = down;
             m_fields->aiButton = button;
+            return;
         }
         auto& stats = ia::runtimeStats();
 
