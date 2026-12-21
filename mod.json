@@ -1,27 +1,43 @@
 {
   "geode": "6.1.0",
-  "gd": { "android": "2.2091" },
+  "gd": {
+    "android": "2.2091"
+  },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "developer": "owenpro2016-cmyk",
-  "description": "Manual input buffer with configurable latency and spam timing for all vehicles. Never generates automatic gameplay inputs.",
-  "links": { "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment" },
-  "tags": ["gameplay", "utility", "interface", "offline"],
+  "description": "Physics-synchronized manual input buffer and Straight Fly timing stabilizer. Never generates automatic clicks.",
+  "links": {
+    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
+  },
+  "tags": [
+    "gameplay",
+    "utility",
+    "interface",
+    "offline"
+  ],
   "settings": {
-    "buffer-title": { "type": "title", "name": "INPUT BUFFER" },
+    "buffer-title": {
+      "type": "title",
+      "name": "INPUT BUFFER"
+    },
     "buffer-enabled": {
       "type": "bool",
       "name": "Enable input buffer",
-      "description": "Buffers only your real press and release inputs for every vehicle, including ship Straight Fly. It never creates clicks.",
+      "description": "Buffers only your real press and release inputs for every vehicle. Inputs are delivered before physics processing.",
       "default": false
     },
     "buffer-latency-ms": {
       "type": "int",
       "name": "Buffer latency (ms)",
       "description": "How long the buffer waits before forwarding your real input. Minimum 1 ms.",
-      "default": 1, "min": 1, "max": 100,
-      "control": { "slider": true }
+      "default": 1,
+      "min": 1,
+      "max": 100,
+      "control": {
+        "slider": true
+      }
     },
     "wait-for-full-tick": {
       "type": "bool",
@@ -41,7 +57,10 @@
       "description": "Keep a press and release from collapsing into the same physics callback.",
       "default": true
     },
-    "spam-title": { "type": "title", "name": "SPAM TIMING" },
+    "spam-title": {
+      "type": "title",
+      "name": "SPAM TIMING"
+    },
     "input-spam-enabled": {
       "type": "bool",
       "name": "Enable spam timing",
@@ -52,17 +71,28 @@
       "type": "int",
       "name": "Target CPS",
       "description": "Target cadence for your real repeated presses.",
-      "default": 14, "min": 10, "max": 18,
-      "control": { "slider": true }
+      "default": 14,
+      "min": 10,
+      "max": 18,
+      "control": {
+        "slider": true
+      }
     },
     "input-spam-delay-ms": {
       "type": "int",
       "name": "Spam latency (ms)",
       "description": "Minimum delay before the buffer forwards a real spam input. Minimum 1 ms.",
-      "default": 1, "min": 1, "max": 100,
-      "control": { "slider": true }
+      "default": 1,
+      "min": 1,
+      "max": 100,
+      "control": {
+        "slider": true
+      }
     },
-    "diagnostics-title": { "type": "title", "name": "DIAGNOSTICS" },
+    "diagnostics-title": {
+      "type": "title",
+      "name": "DIAGNOSTICS"
+    },
     "show-runtime-stats": {
       "type": "bool",
       "name": "Show runtime statistics",
@@ -73,6 +103,16 @@
       "type": "bool",
       "name": "Log buffer flushes",
       "description": "Write a summary to the Geode log whenever queued edges are replayed.",
+      "default": false
+    },
+    "straight-fly-title": {
+      "type": "title",
+      "name": "STRAIGHT FLY"
+    },
+    "straight-fly-stabilizer": {
+      "type": "bool",
+      "name": "Enable Straight Fly stabilizer",
+      "description": "Aligns only your real Ship press/release edges to the 240 Hz physics cadence. Works independently of the general input buffer and never creates clicks.",
       "default": false
     }
   }
