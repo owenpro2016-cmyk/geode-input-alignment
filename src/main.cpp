@@ -117,6 +117,8 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         bool aiHeld = false;
         bool manualPreference = false;
         bool manualIsDown = false;
+        bool gravityInitialized = false;
+        bool lastUpsideDown = false;
         std::chrono::steady_clock::time_point manualOverrideUntil{};
         int aiButton = 1;
     };
@@ -179,6 +181,20 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
         const bool controlWave = mod->getSettingValue<bool>("wave-ai-enabled") &&
             player && player->m_isDart;
         if (controlWave) {
+            // Gravity portals can change the Wave's world-space direction.
+            // Do not synthesize a press/release on the transition frame:
+            // keep the current button state and briefly let physics settle.
+            if (!m_fields->gravityInitialized) {
+                m_fields->lastUpsideDown = player->m_isUpsideDown;
+                m_fields->gravityInitialized = true;
+            }
+            else if (m_fields->lastUpsideDown != player->m_isUpsideDown) {
+                m_fields->lastUpsideDown = player->m_isUpsideDown;
+                m_fields->manualOverrideUntil =
+                    std::chrono::steady_clock::now() + std::chrono::milliseconds(180);
+                return;
+            }
+
             if (!m_fields->aiActive) {
                 // Do not cancel a physical hold when Wave AI becomes active.
                 if (!m_fields->manualIsDown) {
@@ -213,6 +229,7 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
                 m_fields->aiHeld = false;
             }
             m_fields->aiActive = false;
+            m_fields->gravityInitialized = false;
         }
     }
 };
