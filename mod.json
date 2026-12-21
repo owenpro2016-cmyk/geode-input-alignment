@@ -7,7 +7,7 @@
   "name": "Input Alignment",
   "version": "1.0.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Input timing tools, short-click recovery and experimental predictive Wave steering.",
+  "description": "Stable input forwarding with experimental predictive Wave steering. Physical press and release events are forwarded immediately to preserve held inputs.",
   "links": {
     "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
   },
@@ -18,55 +18,6 @@
     "offline"
   ],
   "settings": {
-    "core-title": {
-      "type": "title",
-      "name": "INPUT BUFFER"
-    },
-    "enabled": {
-      "type": "bool",
-      "name": "Enable input buffering",
-      "description": "Capture press/release edges and replay them at a selected physics-command callback.",
-      "default": true
-    },
-    "max-queued-edges": {
-      "type": "int",
-      "name": "Maximum queued edges",
-      "description": "Maximum pending press/release events. Minimum is 8.",
-      "default": 8,
-      "min": 8,
-      "max": 256,
-      "control": {
-        "slider": true
-      }
-    },
-    "flush-on-overflow": {
-      "type": "bool",
-      "name": "Flush queue on overflow",
-      "description": "ON: replay queued events before accepting more. OFF: bypass the queue for the newest event.",
-      "default": true
-    },
-    "preserve-short-taps": {
-      "type": "bool",
-      "name": "Click Recovery",
-      "description": "If a press and its release arrive between the same physics callbacks, defer the release until the next eligible callback so the press is not collapsed into a zero-tick click.",
-      "default": true
-    },
-    "physics-title": {
-      "type": "title",
-      "name": "PHYSICS CALLBACK SCHEDULING"
-    },
-    "wait-for-full-tick": {
-      "type": "bool",
-      "name": "Wait for full-tick callback",
-      "description": "Do not replay on callbacks marked as half-tick. Can increase input latency.",
-      "default": false
-    },
-    "wait-for-last-tick": {
-      "type": "bool",
-      "name": "Wait for last physics callback",
-      "description": "Replay only when processCommands marks the callback as the last tick. Can add more latency; compare separately.",
-      "default": false
-    },
     "show-runtime-stats": {
       "type": "bool",
       "name": "Show runtime statistics",
@@ -83,38 +34,6 @@
       "description": "Write a summary to the Geode log whenever queued edges are replayed.",
       "default": false
     },
-    "input-spam-title": {
-      "type": "title",
-      "name": "INPUT SPAM"
-    },
-    "input-spam-enabled": {
-      "type": "bool",
-      "name": "Enable Input Spam",
-      "description": "Regularize the cadence of your own press/release edges; it does not generate extra taps.",
-      "default": false
-    },
-    "input-spam-target-cps": {
-      "type": "int",
-      "name": "Maximum CPS",
-      "description": "Maximum cadence for captured press/release edges. This does not generate additional taps.",
-      "default": 14,
-      "min": 10,
-      "max": 18,
-      "control": {
-        "slider": true
-      }
-    },
-    "input-spam-delay-ms": {
-      "type": "float",
-      "name": "Input delay (ms)",
-      "description": "Additional minimum delay per captured edge. Android scheduling cannot guarantee sub-millisecond precision.",
-      "default": 0.08,
-      "min": 0.08,
-      "max": 100,
-      "control": {
-        "slider": true
-      }
-    },
     "wave-ai-title": {
       "type": "title",
       "name": "WAVE AI"
@@ -122,7 +41,7 @@
     "wave-ai-enabled": {
       "type": "bool",
       "name": "Enable Wave AI",
-      "description": "Automatically selects hold/release direction for Wave using your manual rhythm as a preference and predicted collision clearance. Experimental.",
+      "description": "Automatically steers Wave when you are not physically holding the button. Manual holds always take priority.",
       "default": false
     },
     "wave-ai-trajectory": {
