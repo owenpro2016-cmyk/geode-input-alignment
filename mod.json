@@ -1,76 +1,79 @@
 {
   "geode": "6.1.0",
-  "gd": {
-    "android": "2.2091"
-  },
+  "gd": { "android": "2.2091" },
   "id": "owenpro2016.input-alignment",
   "name": "Input Alignment",
   "version": "1.0.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Stable input forwarding with experimental predictive Wave steering. Physical press and release events are forwarded immediately to preserve held inputs.",
-  "links": {
-    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
-  },
-  "tags": [
-    "gameplay",
-    "utility",
-    "interface",
-    "offline"
-  ],
+  "description": "Manual input buffer with configurable latency and spam timing for all vehicles. Never generates automatic gameplay inputs.",
+  "links": { "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment" },
+  "tags": ["gameplay", "utility", "interface", "offline"],
   "settings": {
+    "buffer-title": { "type": "title", "name": "INPUT BUFFER" },
+    "buffer-enabled": {
+      "type": "bool",
+      "name": "Enable input buffer",
+      "description": "Buffers only your real press and release inputs for every vehicle, including ship Straight Fly. It never creates clicks.",
+      "default": false
+    },
+    "buffer-latency-ms": {
+      "type": "int",
+      "name": "Buffer latency (ms)",
+      "description": "How long the buffer waits before forwarding your real input. Minimum 1 ms.",
+      "default": 1, "min": 1, "max": 100,
+      "control": { "slider": true }
+    },
+    "wait-for-full-tick": {
+      "type": "bool",
+      "name": "Flush on full physics tick",
+      "description": "Only forward queued inputs on a full physics tick.",
+      "default": false
+    },
+    "wait-for-last-tick": {
+      "type": "bool",
+      "name": "Flush on last physics tick",
+      "description": "Only forward queued inputs on the last physics callback.",
+      "default": false
+    },
+    "preserve-short-taps": {
+      "type": "bool",
+      "name": "Preserve short taps",
+      "description": "Keep a press and release from collapsing into the same physics callback.",
+      "default": true
+    },
+    "spam-title": { "type": "title", "name": "SPAM TIMING" },
+    "input-spam-enabled": {
+      "type": "bool",
+      "name": "Enable spam timing",
+      "description": "Adjusts the timing of your own repeated clicks. It does not generate clicks.",
+      "default": false
+    },
+    "input-spam-target-cps": {
+      "type": "int",
+      "name": "Target CPS",
+      "description": "Target cadence for your real repeated presses.",
+      "default": 14, "min": 10, "max": 18,
+      "control": { "slider": true }
+    },
+    "input-spam-delay-ms": {
+      "type": "int",
+      "name": "Spam latency (ms)",
+      "description": "Minimum delay before the buffer forwards a real spam input. Minimum 1 ms.",
+      "default": 1, "min": 1, "max": 100,
+      "control": { "slider": true }
+    },
+    "diagnostics-title": { "type": "title", "name": "DIAGNOSTICS" },
     "show-runtime-stats": {
       "type": "bool",
       "name": "Show runtime statistics",
       "description": "Show physics callback counts, queue depth and measured queue age.",
       "default": true
     },
-    "diagnostics-title": {
-      "type": "title",
-      "name": "DIAGNOSTICS"
-    },
     "log-buffer-events": {
       "type": "bool",
-      "name": "Log queue flushes",
+      "name": "Log buffer flushes",
       "description": "Write a summary to the Geode log whenever queued edges are replayed.",
       "default": false
-    },
-    "wave-ai-title": {
-      "type": "title",
-      "name": "WAVE AI"
-    },
-    "wave-ai-enabled": {
-      "type": "bool",
-      "name": "Enable Wave AI",
-      "description": "Automatically steers Wave when you are not physically holding the button. Manual holds always take priority.",
-      "default": false
-    },
-    "wave-ai-trajectory": {
-      "type": "bool",
-      "name": "Invisible Show Trajectory",
-      "description": "Predict both diagonal Wave paths against the current collision-block list before choosing a direction. No visible line is drawn.",
-      "default": true
-    },
-    "wave-ai-bias": {
-      "type": "int",
-      "name": "Preferred Wave direction",
-      "description": "0 = follow your hold/release preference; 1 = prefer UP; 2 = prefer DOWN. Obstacle avoidance takes priority.",
-      "default": 0,
-      "min": 0,
-      "max": 2,
-      "control": {
-        "slider": true
-      }
-    },
-    "wave-ai-lookahead": {
-      "type": "int",
-      "name": "Trajectory lookahead steps",
-      "description": "Number of future samples checked for each candidate direction.",
-      "default": 16,
-      "min": 8,
-      "max": 32,
-      "control": {
-        "slider": true
-      }
     }
   }
 }
