@@ -35,10 +35,32 @@ namespace ia {
         edge.sequence = m_nextSequence++;
         edge.capturedAtUpdate = updateIndex;
 
+        auto& stats = runtimeStats();
+
+        // Measure the user's real tap rhythm from press-to-press intervals.
+        // Smooth it to avoid one unusually fast/slow tap changing the estimate.
+        if (edge.down) {
+            if (m_lastDown.time_since_epoch().count() != 0) {
+                const double interval = std::chrono::duration<double>(now - m_lastDown).count();
+                if (interval > 0.001 && interval < 2.0) {
+                    const double measured = 1.0 / interval;
+                    m_smoothedCps = m_smoothedCps <= 0.0
+                        ? measured
+                        : (m_smoothedCps * 0.75 + measured * 0.25);
+                    stats.estimatedCps = m_smoothedCps;
+                }
+            }
+            m_lastDown = now;
+        }
+
         if (spamEnabled) {
-            auto& stats = runtimeStats();
             targetCps = std::clamp(targetCps, 10, 18);
-            const int effectiveCps = targetCps;
+            // The slider is a maximum: slower natural input stays untouched;
+            // faster input is paced down to the selected CPS ceiling.
+            const int measuredCps = m_smoothedCps > 0.0
+                ? static_cast<int>(std::lround(m_smoothedCps))
+                : targetCps;
+            const int effectiveCps = std::clamp(std::min(targetCps, measuredCps), 1, 18);
             stats.activeCps = effectiveCps;
             const auto edgeSpacing = std::chrono::duration_cast<Clock::duration>(
                 std::chrono::duration<double>(0.5 / static_cast<double>(effectiveCps)));
@@ -55,7 +77,7 @@ namespace ia {
         else {
             edge.dueAt = now;
             m_lastDue = Clock::time_point{};
-            m_smoothedCps = 0.0;
+            stats.activeCps = 0;
         }
         m_pending.push_back(edge);
         ++runtimeStats().captured;
