@@ -3,117 +3,67 @@
   "gd": {
     "android": "2.2091"
   },
-  "id": "owenpro2016.input-alignment",
-  "name": "Input Alignment",
-  "version": "1.0.1",
+  "id": "owenpro2016.ai-auto-layout",
+  "name": "AI Auto Layout",
+  "version": "0.1.0",
   "developer": "owenpro2016-cmyk",
-  "description": "Physics-synchronized manual input buffer and Straight Fly timing stabilizer. Never generates automatic clicks.",
+  "description": "Online AI layout generator. Requests three complete gameplay-only level variants from a configured generation service.",
   "links": {
-    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment"
+    "source": "https://github.com/owenpro2016-cmyk/geode-input-alignment/tree/ai-auto-layout"
   },
   "tags": [
-    "gameplay",
+    "editor",
     "utility",
-    "interface",
-    "offline"
+    "online"
   ],
   "settings": {
-    "buffer-title": {
+    "service-title": {
       "type": "title",
-      "name": "INPUT BUFFER"
+      "name": "AI SERVICE"
     },
-    "buffer-enabled": {
-      "type": "bool",
-      "name": "Enable input buffer",
-      "description": "Buffers only your real press and release inputs for every vehicle. Inputs are delivered before physics processing.",
-      "default": false
+    "api-endpoint": {
+      "type": "string",
+      "name": "Generation service URL",
+      "description": "HTTPS endpoint for your private AI generation backend. Do not put provider API keys in this mod.",
+      "default": ""
     },
-    "buffer-latency-ms": {
+    "prompt": {
+      "type": "string",
+      "name": "Layout description",
+      "description": "Describe the complete gameplay layout you want.",
+      "default": "Create a fun, well-synced mixed-mode layout with a clear difficulty progression."
+    },
+    "generation-title": {
+      "type": "title",
+      "name": "GENERATION"
+    },
+    "difficulty": {
+      "type": "string",
+      "name": "Target difficulty",
+      "description": "Requested difficulty, from Easy through Extreme Demon.",
+      "default": "Insane"
+    },
+    "gamemode": {
+      "type": "string",
+      "name": "Gameplay mode",
+      "description": "Cube, Ship, Wave, Ball, UFO, Robot, Spider, or Mixed.",
+      "default": "Mixed"
+    },
+    "duration-seconds": {
       "type": "int",
-      "name": "Buffer latency (ms)",
-      "description": "How long the buffer waits before forwarding your real input. Minimum 1 ms.",
-      "default": 1,
-      "min": 1,
-      "max": 100,
+      "name": "Layout duration (seconds)",
+      "default": 60,
+      "min": 15,
+      "max": 180,
       "control": {
         "slider": true
       }
     },
-    "wait-for-full-tick": {
-      "type": "bool",
-      "name": "Flush on full physics tick",
-      "description": "Only forward queued inputs on a full physics tick.",
-      "default": false
-    },
-    "wait-for-last-tick": {
-      "type": "bool",
-      "name": "Flush on last physics tick",
-      "description": "Only forward queued inputs on the last physics callback.",
-      "default": false
-    },
-    "preserve-short-taps": {
-      "type": "bool",
-      "name": "Preserve short taps",
-      "description": "Keep a press and release from collapsing into the same physics callback.",
-      "default": true
-    },
-    "spam-title": {
-      "type": "title",
-      "name": "SPAM TIMING"
-    },
-    "input-spam-enabled": {
-      "type": "bool",
-      "name": "Enable spam timing",
-      "description": "Adjusts the timing of your own repeated clicks. It does not generate clicks.",
-      "default": false
-    },
-    "input-spam-target-cps": {
-      "type": "int",
-      "name": "Target CPS",
-      "description": "Target cadence for your real repeated presses.",
-      "default": 14,
-      "min": 10,
-      "max": 18,
-      "control": {
-        "slider": true
-      }
-    },
-    "input-spam-delay-ms": {
-      "type": "int",
-      "name": "Spam latency (ms)",
-      "description": "Minimum delay before the buffer forwards a real spam input. Minimum 1 ms.",
-      "default": 1,
-      "min": 1,
-      "max": 100,
-      "control": {
-        "slider": true
-      }
-    },
-    "diagnostics-title": {
-      "type": "title",
-      "name": "DIAGNOSTICS"
-    },
-    "show-runtime-stats": {
-      "type": "bool",
-      "name": "Show runtime statistics",
-      "description": "Show physics callback counts, queue depth and measured queue age.",
-      "default": true
-    },
-    "log-buffer-events": {
-      "type": "bool",
-      "name": "Log buffer flushes",
-      "description": "Write a summary to the Geode log whenever queued edges are replayed.",
-      "default": false
-    },
-    "straight-fly-title": {
-      "type": "title",
-      "name": "STRAIGHT FLY"
-    },
-    "straight-fly-stabilizer": {
-      "type": "bool",
-      "name": "Enable Straight Fly stabilizer",
-      "description": "Aligns only your real Ship press/release edges to the 240 Hz physics cadence. Works independently of the general input buffer and never creates clicks.",
-      "default": false
+    "music-source": {
+      "type": "string",
+      "name": "Music analysis source",
+      "description": "selected-level or imported-mp3. Music feature extraction is handled by the backend.",
+      "default": "selected-level"
     }
   }
 }
