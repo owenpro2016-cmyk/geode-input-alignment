@@ -71,20 +71,21 @@ class $modify(InputAlignmentLayer, GJBaseGameLayer) {
             GJBaseGameLayer::handleButton(down, button, isPlayer1);
             return;
         }
-        if (!mod->getSettingValue<bool>("buffer-enabled")) {
+        const bool bufferEnabled = mod->getSettingValue<bool>("buffer-enabled");
+        const bool straightFly = mod->getSettingValue<bool>("straight-fly-stabilizer") &&
+            isPlayer1 && m_player1 && m_player1->m_isShip;
+        if (!bufferEnabled && !straightFly) {
             GJBaseGameLayer::handleButton(down, button, isPlayer1);
             ++stats.captured;
             ++stats.delivered;
             return;
         }
 
-        const bool spam = mod->getSettingValue<bool>("input-spam-enabled");
+        const bool spam = bufferEnabled && mod->getSettingValue<bool>("input-spam-enabled");
         const int cps = static_cast<int>(std::clamp<int64_t>(
             mod->getSettingValue<int64_t>("input-spam-target-cps"), 10, 18));
-        const bool straightFly = mod->getSettingValue<bool>("straight-fly-stabilizer") &&
-            isPlayer1 && m_player1 && m_player1->m_isShip;
-        const float latency = static_cast<float>(std::clamp<int64_t>(
-            mod->getSettingValue<int64_t>("buffer-latency-ms"), 1, 100));
+        const float latency = bufferEnabled ? static_cast<float>(std::clamp<int64_t>(
+            mod->getSettingValue<int64_t>("buffer-latency-ms"), 1, 100)) : 1.f;
         const float spamLatency = static_cast<float>(std::clamp<int64_t>(
             mod->getSettingValue<int64_t>("input-spam-delay-ms"), 1, 100));
 
